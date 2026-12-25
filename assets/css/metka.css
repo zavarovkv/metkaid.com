@@ -72,9 +72,12 @@ main {
   --beauty-link-weight: 500;
   --form-gap: 1.75rem;
   --note-gap: .5rem;
+  --section-gap: clamp(3rem, 8vw, 4rem);
 }
 hgroup { margin-block-end: 1.5rem; }
+hgroup h1, hgroup p, #help h3 { text-wrap: balance; }
 hgroup p { font-size: 1.125rem; margin-block-start: .75rem; }
+#help p, #uses p, #check-note p, #detail, #error { text-wrap: pretty; }
 /* Hugo Mini's heading links keep the surrounding typography. */
 #help, #uses, main :is(h1, h2, h3):has(> .heading-scroll) {
   scroll-margin-block-start: 1.5rem;
@@ -178,7 +181,7 @@ svg {
 .workspace > *, .field > * { grid-area: 1 / 1; min-inline-size: 0; }
 .workspace { margin-block-start: var(--form-gap); }
 #check-note { align-self: center; }
-#check-note p { margin: .25rem 0 0; color: var(--beauty-muted); }
+#check-note p { margin: var(--note-gap) 0 0; color: var(--beauty-muted); font-size: .875rem; line-height: var(--beauty-line-height); }
 .upload {
   --upload-yellow: #ffda26;
   --beauty-surface: color-mix(in srgb, var(--upload-yellow) 16%, var(--beauty-background));
@@ -288,18 +291,19 @@ svg {
 #copy.copied { color: var(--beauty-success); }
 #copy.copied .copy-icon, #copy:not(.copied) .copied-icon { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#mark-row label, #outcome { margin-block-end: var(--note-gap); font-size: .94rem; font-weight: 600; }
+#mark-row label, #outcome { margin-block-end: var(--note-gap); font-size: 1rem; font-weight: 600; }
 #mark { margin-block: 0; }
 #mark-count { float: inline-end; color: var(--beauty-muted); font-size: .875rem; }
 #mark-count.over { color: var(--beauty-danger); }
-#mark-hint, #detail, #error, #storage-error {
+#detail, #error, #storage-error {
   display: block;
   margin: 0;
   color: var(--beauty-muted);
   font-size: .875rem;
   line-height: var(--beauty-line-height);
 }
-#mark-hint, #detail, .workspace-tools { margin-block-start: var(--note-gap); }
+#detail:empty { display: none; }
+#detail, .workspace-tools { margin-block-start: var(--note-gap); }
 .primary {
   width: fit-content;
   max-width: 100%;
@@ -337,8 +341,9 @@ svg {
   display: grid;
   align-content: start;
   gap: var(--note-gap);
-  min-block-size: clamp(4.75rem, 8vw, 5rem);
+  min-block-size: calc(var(--section-gap) - var(--note-gap));
 }
+.workspace-tools:has(p:not([hidden])) { padding-block-end: 1rem; }
 .actions { gap: 1.5rem; margin-block-start: var(--form-gap); }
 #clear {
   flex: none;
@@ -352,6 +357,7 @@ svg {
 #clear [aria-hidden] { display: none; }
 #error, #storage-error { color: var(--beauty-danger); }
 #result:focus-visible { outline-offset: .5rem; }
+#result:has(#mark-result[hidden]) { align-self: center; }
 #outcome { line-height: var(--beauty-line-height); letter-spacing: normal; }
 #mark-result {
   display: flex;
@@ -366,7 +372,7 @@ svg {
 #help ol { margin-block: 1.5rem; max-inline-size: none; }
 #help .beauty-steps > li::after { content: none; }
 #privacy-note { margin-block-start: .75rem; }
-#uses { margin-block-start: clamp(3rem, 7vw, 4rem); }
+#uses { margin-block-start: var(--section-gap); }
 #uses p { margin-block-start: .75rem; color: var(--beauty-muted); }
 #help h3 { font-size: 1rem; }
 #help p { color: var(--beauty-muted); }
@@ -407,14 +413,11 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   hgroup p { font-size: 1rem; }
   .modes button { font-size: .9rem; gap: .3rem; }
   .upload { min-block-size: 8.25rem; }
-  #mark-hint { min-block-size: 2lh; }
   #empty p span { display: block; }
   #mark-result { gap: .5rem; }
   .actions { gap: 1rem; }
 }
 @media (max-width: 29rem) {
-  hgroup h1 { max-inline-size: 8.5em; }
-  hgroup p { min-block-size: 2lh; }
   #clear [data-i18n="clear"] { display: none; }
   #clear [aria-hidden] { display: inline; }
   .primary { padding-inline: 1rem; }

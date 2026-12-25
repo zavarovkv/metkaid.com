@@ -256,7 +256,7 @@ async function checkForm(browser) {
     await page.click('#action');
     assert.equal(await page.inputValue('#mark'), value);
     assert.equal(await page.textContent('#mark-count'), '255 / 254');
-    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint error');
+    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'error');
     assert.equal(await page.isVisible('#result'), false);
   }
   await page.fill('#mark', '\u200b');
@@ -265,7 +265,7 @@ async function checkForm(browser) {
 
   const text = 'reader+42@example.org';
   const original = await saveCopy(page, text);
-  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
+  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), null);
   const box = await page.locator('#download').boundingBox();
   await page.click('#copy');
   assert.equal(await page.evaluate(() => window.copiedText), text);

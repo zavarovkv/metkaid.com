@@ -7,7 +7,7 @@
   <link rel="alternate" hreflang="ru" href="/ru/">
   <link rel="alternate" hreflang="x-default" href="/">
   <title data-i18n="title" data-en="MetkaID — Invisible PDF marks">MetkaID — невидимые метки для PDF</title>
-  <meta name="description" data-i18n="description" data-attr="content" content="MetkaID сохраняет невидимую метку в двух местах на каждой странице PDF. Если одна запись исчезнет, сервис прочитает вторую. Файлы остаются на вашем устройстве." data-en="Add an invisible mark in two places on every PDF page. MetkaID can read it even if one record is removed. Your files stay on your device.">
+  <meta name="description" data-i18n="description" data-attr="content" content="Добавьте невидимую метку с номером заказа на каждую страницу PDF или прочитайте метку в готовой копии. Файлы остаются на вашем устройстве." data-en="Add an invisible order number to each PDF page or read the mark on a shared copy. Files stay on your device.">
   <link rel="icon" href="../assets/img/mark.svg">
   <link rel="preload" href="../assets/fonts/inter-300.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="preload" href="../assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin="">
@@ -55,7 +55,7 @@
   <main>
     <hgroup>
       <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading" data-en="Invisible PDF marks">Невидимая метка для PDF</a></h1>
-      <p data-i18n="intro" data-en="Mark each PDF with an order number to trace copies shared online.">Добавьте номер заказа, чтобы узнать, какая копия попала в сеть.</p>
+      <p data-i18n="intro" data-en="If your PDF appears online, trace the copy back to the order.">Если ваш PDF попадёт в сеть, метка поможет найти заказ.</p>
     </hgroup>
     <noscript data-i18n="noScript" data-en="Enable JavaScript to work with PDFs.">Включите JavaScript для работы с PDF.</noscript>
     <div class="modes" role="group" aria-label="Действие с PDF" data-i18n="modes" data-attr="aria-label" data-en="PDF action">
@@ -106,12 +106,11 @@
             <div id="mark-row">
               <small id="mark-count" hidden=""></small>
               <label for="mark" data-i18n="mark" data-en="Mark">Метка</label>
-              <input id="mark" type="text" required="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="mark-hint" placeholder="Email, имя или номер заказа" data-i18n="placeholder" data-attr="placeholder" data-en="Email, name or order number">
-              <small id="mark-hint" data-i18n="visibility" data-en="Anyone with the PDF can read the hidden mark.">Скрытую метку может прочитать любой, у кого есть PDF.</small>
+              <input id="mark" type="text" required="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Номер заказа, email или имя" data-i18n="placeholder" data-attr="placeholder" data-en="Order number, email or name">
             </div>
             <div id="check-note" hidden="">
-              <strong data-i18n="inspectTitle" data-en="What we check">Что мы проверяем</strong>
-              <p data-i18n="inspectBody" data-en="MetkaID looks for marks on every page. For newer copies, it also checks page numbers and order.">MetkaID ищет метки на каждой странице. В новых копиях также проверяет номера и порядок страниц.</p>
+              <strong data-i18n="inspectTitle" data-en="What we check">Что проверяем</strong>
+              <p data-i18n="inspectBody" data-en="We check each page for MetkaID marks and compare recorded page numbers.">Ищем метки MetkaID на всех страницах и сверяем номера в метках.</p>
             </div>
           </div>
         </div>
@@ -140,7 +139,7 @@
         </button>
         <button type="button" id="again" class="primary" data-i18n="inspectAgain" hidden="" data-en="Check another PDF">Проверить другой PDF</button>
         <button type="button" class="primary" id="download" hidden="">
-          <svg aria-hidden="true"><use href="#down"></use></svg><span data-i18n="download" data-en="Download again">Скачать еще раз</span>
+          <svg aria-hidden="true"><use href="#down"></use></svg><span data-i18n="download" data-en="Download again">Скачать ещё раз</span>
         </button>
         <button type="button" id="clear" class="plain" data-i18n="clear" data-attr="aria-label" aria-label="Очистить данные" disabled="" hidden="" data-en="Clear workspace">
           <span data-i18n="clear" data-en="Clear workspace">Очистить данные</span>
@@ -155,27 +154,27 @@
 
     <section id="help" aria-labelledby="help-title" tabindex="-1">
       <h2 id="help-title"><a class="heading-scroll" href="#help" data-i18n="help" data-en="How it works">Как это работает</a></h2>
-      <p id="privacy-note" data-i18n="privacy" data-en="MetkaID processes PDFs on your device. Your files and mark stay in this browser.">MetkaID обрабатывает PDF на вашем устройстве. Файлы и метка сохраняются в этом браузере.</p>
+      <p id="privacy-note" data-i18n="privacy" data-en="Your PDF stays on your device. Your browser saves the file and the mark.">PDF остаётся на вашем устройстве. Браузер запоминает файл и метку.</p>
       <ol class="beauty-steps">
         <li>
           <span class="beauty-step-marker" aria-hidden="true">1</span>
           <div>
-            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle" data-en="Choose the original PDF">Выберите оригинал PDF</a></h3>
-            <p data-i18n="originalBody" data-en="Use an unencrypted PDF without signature fields or existing MetkaID marks.">Подойдет документ без шифрования, электронной подписи и меток MetkaID.</p>
+            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle" data-en="Choose the PDF you sell">Выберите PDF, который продаёте</a></h3>
+            <p data-i18n="originalBody" data-en="Start with the same original for each buyer. MetkaID marks a separate copy.">Для каждого покупателя берите один и тот же оригинал. MetkaID поставит метку только на копии.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">2</span>
           <div>
-            <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle" data-en="Enter a mark and download the copy">Введите метку и скачайте копию</a></h3>
-            <p data-i18n="createBody" data-en="MetkaID stores the mark in two places on every page. If one record is removed, the other can still be read.">MetkaID сохраняет метку в двух местах на каждой странице. Если одну запись удалить, вторую можно будет прочитать.</p>
+            <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle" data-en="Add the order number">Добавьте номер заказа</a></h3>
+            <p data-i18n="createBody" data-en="Enter it in the “Mark” field and download the buyer’s copy. The number stays hidden on every page.">Введите его в поле «Метка» и скачайте копию для покупателя. Номер сохранится на каждой странице. При чтении он незаметен.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
-            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle" data-en="Check the mark">Проверьте метку</a></h3>
-            <p data-i18n="checkBody" data-en="Select “Check a PDF” and open the copy. MetkaID shows the text of the mark. It cannot tell you who shared the file.">Выберите «Проверить PDF» и откройте копию. MetkaID покажет текст метки. По ней нельзя установить, кто распространил файл.</p>
+            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle" data-en="Find the matching order">Найдите заказ по метке</a></h3>
+            <p data-i18n="checkBody" data-en="Found your PDF online? Select “Check a PDF”, open the file and look up the mark in your order history.">Нашли свой PDF в сети? Откройте его во вкладке «Проверить PDF» и сверьте метку со списком заказов.</p>
           </div>
         </li>
       </ol>
@@ -183,8 +182,8 @@
 
     <section id="uses" aria-labelledby="uses-title">
       <h2 id="uses-title"><a class="heading-scroll" href="#uses" data-i18n="uses" data-en="Who it’s for">Для кого</a></h2>
-      <p data-i18n="salesProtection" data-en="For authors and publishers who sell books, guides and course materials as PDFs.">Для авторов и издателей, которые продают книги, гайды и учебные материалы в PDF.</p>
-      <p data-i18n="salesProtectionUse" data-en="To discourage sharing after a sale, give each buyer a copy with a unique mark and let them know it’s there. The mark stays out of sight while they read.">Чтобы снизить риск распространения после покупки, выдавайте каждому покупателю копию с уникальной меткой и предупредите его об этом. При чтении метка незаметна.</p>
+      <p data-i18n="salesProtection" data-en="Authors and publishers who sell books, guides or course materials as PDFs and want to discourage sharing after a purchase.">Для авторов и издателей, которые продают книги, гайды и материалы курсов в PDF.</p>
+      <p data-i18n="salesProtectionUse" data-en="Try adding a note to your delivery email. “This copy contains your order number. Please keep it for personal use.”">Чтобы снизить риск пересылки, предупредите покупателя о метке. Например, добавьте в письмо фразу «Это ваша личная копия с номером заказа. Пожалуйста, не делитесь ею».</p>
     </section>
   </main>
 
@@ -193,7 +192,7 @@
       <span class="footer-copy">© <time id="year">2026</time> MetkaID</span>
       <div class="footer-controls">
         <a class="plain lang-toggle" id="language" href="/" hreflang="en" aria-label="Переключить на английский (EN)">EN</a>
-        <button type="button" class="plain theme-toggle" id="theme" aria-label="Включить темную тему">
+        <button type="button" class="plain theme-toggle" id="theme" aria-label="Включить тёмную тему">
           <svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4.4"></circle>
             <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.75 1.75M17.25 17.25 19 19M5 19l1.75-1.75M17.25 6.75 19 5"></path>

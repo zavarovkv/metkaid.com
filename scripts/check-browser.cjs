@@ -39,20 +39,15 @@ async function positions(page) {
   }));
 }
 
-async function checkCaptions(page) {
-  const captions = await page.evaluate(() => {
-    function measure(control, caption) {
-      const field = document.getElementById(control);
-      const note = document.getElementById(caption);
-      const gap = note.getBoundingClientRect().top - field.getBoundingClientRect().bottom;
-      return [gap, getComputedStyle(note).fontSize];
-    }
-    return [measure('mark', 'mark-hint'), measure('action', 'error')];
+async function checkErrorSpacing(page) {
+  const [gap, fontSize] = await page.evaluate(() => {
+    const action = document.getElementById('action');
+    const note = document.getElementById('error');
+    const gap = note.getBoundingClientRect().top - action.getBoundingClientRect().bottom;
+    return [gap, getComputedStyle(note).fontSize];
   });
-  for (const [gap, fontSize] of captions) {
-    assert.ok(Math.abs(gap - 8) < .01);
-    assert.equal(fontSize, '14px');
-  }
+  assert.ok(Math.abs(gap - 8) < .01);
+  assert.equal(fontSize, '14px');
 }
 
 async function checkFormSpacing(page, width) {
@@ -62,7 +57,7 @@ async function checkFormSpacing(page, width) {
       gaps: [
         box('#drop').top - box('.modes').bottom,
         box('#mark-row').top - box('#drop').bottom,
-        box('#action').top - box('#mark-hint').bottom,
+        box('#action').top - box('#mark').bottom,
       ],
       line: getComputedStyle(document.getElementById('help')).borderTopWidth,
       uploadHeight: box('#drop').height,
@@ -203,10 +198,10 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
   assert.deepEqual(await positions(page), layout);
   assert.equal(await page.textContent('#error'), 'Сначала выберите PDF.');
-  await checkCaptions(page);
+  await checkErrorSpacing(page);
   await page.click('#language');
   assert.equal(await page.textContent('#error'), 'Choose a PDF first.');
-  await checkCaptions(page);
+  await checkErrorSpacing(page);
 
   const source = await fixture();
   const empty = await positions(page);
@@ -270,7 +265,7 @@ async function check(browser, width, colorScheme) {
   await page.click('[data-mode=mark]');
   await page.locator('#action').press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'mark');
-  await checkCaptions(page);
+  await checkErrorSpacing(page);
   assert.deepEqual(await positions(page), selected);
   await page.fill('#mark', mark);
   await page.reload();
@@ -280,6 +275,7 @@ async function check(browser, width, colorScheme) {
   const bytes = await download(page, '#action');
   await checkActions(page);
   assert.equal(await page.textContent('#mark-text'), mark);
+  assert.equal(await page.isVisible('.file-check'), true);
   assert.equal(await page.isVisible('#selection'), true);
   assert.equal(await page.isVisible('#filename'), true);
   assert.equal(await page.textContent('#filename'), source.name);
@@ -313,12 +309,21 @@ async function check(browser, width, colorScheme) {
   const draft = 'different@example.org';
   await page.fill('#mark', draft);
   await page.click('[data-mode=inspect]');
+  await page.setInputFiles('#file', source);
+  await ready(page);
+  await page.click('#action');
+  await page.waitForSelector('#result');
+  assert.equal(await page.textContent('#outcome'), 'No mark found');
+  assert.equal(await page.isVisible('.file-check'), false);
+  assert.equal(await page.isVisible('#copy'), false);
+  await page.click('#again');
   await page.setInputFiles('#file', { ...source, buffer: bytes });
   await page.click('#action');
   await page.waitForSelector('#result');
   await page.reload();
   await ready(page);
   assert.equal(await page.textContent('#outcome'), 'Mark found');
+  assert.equal(await page.isVisible('.file-check'), true);
   assert.equal(await page.isVisible('#selection'), true);
   assert.equal(await page.textContent('#filename'), source.name);
   assert.equal(await page.textContent('#mark-text'), mark);

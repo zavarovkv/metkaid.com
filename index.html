@@ -7,7 +7,7 @@
   <link rel="alternate" hreflang="ru" href="/ru/">
   <link rel="alternate" hreflang="x-default" href="/">
   <title data-i18n="title">MetkaID — Invisible PDF marks</title>
-  <meta name="description" data-i18n="description" data-attr="content" content="Add an invisible mark in two places on every PDF page. MetkaID can read it even if one record is removed. Your files stay on your device.">
+  <meta name="description" data-i18n="description" data-attr="content" content="Add an invisible order number to each PDF page or read the mark on a shared copy. Files stay on your device.">
   <link rel="icon" href="assets/img/mark.svg">
   <link rel="preload" href="assets/fonts/inter-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -56,7 +56,7 @@
   <main>
     <hgroup>
       <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF marks</a></h1>
-      <p data-i18n="intro">Mark each PDF with an order number to trace copies shared online.</p>
+      <p data-i18n="intro">If your PDF appears online, trace the copy back to the order.</p>
     </hgroup>
     <noscript data-i18n="noScript">Enable JavaScript to work with PDFs.</noscript>
     <div class="modes" role="group" aria-label="PDF action" data-i18n="modes" data-attr="aria-label">
@@ -109,13 +109,12 @@
               <small id="mark-count" hidden></small>
               <label for="mark" data-i18n="mark">Mark</label>
               <input id="mark" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off"
-                spellcheck="false" aria-describedby="mark-hint" placeholder="Email, name or order number"
+                spellcheck="false" placeholder="Order number, email or name"
                 data-i18n="placeholder" data-attr="placeholder">
-              <small id="mark-hint" data-i18n="visibility">Anyone with the PDF can read the hidden mark.</small>
             </div>
             <div id="check-note" hidden>
               <strong data-i18n="inspectTitle">What we check</strong>
-              <p data-i18n="inspectBody">MetkaID looks for marks on every page. For newer copies, it also checks page numbers and order.</p>
+              <p data-i18n="inspectBody">We check each page for MetkaID marks and compare recorded page numbers.</p>
             </div>
           </div>
         </div>
@@ -159,27 +158,27 @@
 
     <section id="help" aria-labelledby="help-title" tabindex="-1">
       <h2 id="help-title"><a class="heading-scroll" href="#help" data-i18n="help">How it works</a></h2>
-      <p id="privacy-note" data-i18n="privacy">MetkaID processes PDFs on your device. Your files and mark stay in this browser.</p>
+      <p id="privacy-note" data-i18n="privacy">Your PDF stays on your device. Your browser saves the file and the mark.</p>
       <ol class="beauty-steps">
         <li>
           <span class="beauty-step-marker" aria-hidden="true">1</span>
           <div>
-            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle">Choose the original PDF</a></h3>
-            <p data-i18n="originalBody">Use an unencrypted PDF without signature fields or existing MetkaID marks.</p>
+            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle">Choose the PDF you sell</a></h3>
+            <p data-i18n="originalBody">Start with the same original for each buyer. MetkaID marks a separate copy.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">2</span>
           <div>
-            <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle">Enter a mark and download the copy</a></h3>
-            <p data-i18n="createBody">MetkaID stores the mark in two places on every page. If one record is removed, the other can still be read.</p>
+            <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle">Add the order number</a></h3>
+            <p data-i18n="createBody">Enter it in the “Mark” field and download the buyer’s copy. The number stays hidden on every page.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
-            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle">Check the mark</a></h3>
-            <p data-i18n="checkBody">Select “Check a PDF” and open the copy. MetkaID shows the text of the mark. It cannot tell you who shared the file.</p>
+            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle">Find the matching order</a></h3>
+            <p data-i18n="checkBody">Found your PDF online? Select “Check a PDF”, open the file and look up the mark in your order history.</p>
           </div>
         </li>
       </ol>
@@ -187,8 +186,8 @@
 
     <section id="uses" aria-labelledby="uses-title">
       <h2 id="uses-title"><a class="heading-scroll" href="#uses" data-i18n="uses">Who it’s for</a></h2>
-      <p data-i18n="salesProtection">For authors and publishers who sell books, guides and course materials as PDFs.</p>
-      <p data-i18n="salesProtectionUse">To discourage sharing after a sale, give each buyer a copy with a unique mark and let them know it’s there. The mark stays out of sight while they read.</p>
+      <p data-i18n="salesProtection">Authors and publishers who sell books, guides or course materials as PDFs and want to discourage sharing after a purchase.</p>
+      <p data-i18n="salesProtectionUse">Try adding a note to your delivery email. “This copy contains your order number. Please keep it for personal use.”</p>
     </section>
   </main>
 

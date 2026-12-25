@@ -24,7 +24,7 @@
   function renderFile() {
     const file = state.files[state.mode];
     drop.classList.toggle('filled', Boolean(file));
-    drop.classList.toggle('checked', Boolean(state.result));
+    drop.classList.toggle('checked', ['created', 'marked'].includes(state.result?.status));
     get('empty').hidden = Boolean(file);
     get('selection').hidden = !file;
     filenameView(file?.name || '');
@@ -51,9 +51,11 @@
     problem = code;
     renderMessages();
     for (const control of [input, mark]) {
-      const hint = control === input ? 'hint' : 'mark-hint';
       const invalid = code && field === control;
-      control.setAttribute('aria-describedby', invalid ? hint + ' error' : hint);
+      const descriptions = control === input ? ['hint'] : [];
+      if (invalid) descriptions.push('error');
+      if (descriptions.length) control.setAttribute('aria-describedby', descriptions.join(' '));
+      else control.removeAttribute('aria-describedby');
       if (invalid) control.setAttribute('aria-invalid', 'true');
       else control.removeAttribute('aria-invalid');
     }
