@@ -130,7 +130,12 @@ async function checkPicker(browser) {
   const file = page.locator('#file');
   const frame = page.locator('#drop > .drop-outline');
   const animation = node => getComputedStyle(node).animationName;
+  const dashed = node => {
+    const style = getComputedStyle(node);
+    return Number(style.opacity) > 0 && style.strokeDasharray !== 'none';
+  };
   assert.equal(await picker.innerText(), 'Выберите или перетащите PDF');
+  assert.ok(await picker.locator('.drop-outline').evaluate(dashed));
   await file.hover();
   assert.notEqual(await picker.locator('.drop-outline').evaluate(animation), 'none');
 
@@ -162,6 +167,7 @@ async function checkPicker(browser) {
   await touch.goto(address);
   await ready(touch);
   assert.equal(await touch.locator('.picker').innerText(), 'Choose a PDF');
+  assert.ok(await touch.locator('.picker .drop-outline').evaluate(dashed));
   const chooser = touch.waitForEvent('filechooser');
   await touch.tap('#file');
   assert.equal((await chooser).isMultiple(), false);

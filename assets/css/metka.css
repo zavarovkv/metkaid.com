@@ -257,9 +257,13 @@ svg {
   stroke-dasharray: 5 5;
   opacity: 0;
 }
+.upload:not(.over) .picker .drop-outline { opacity: .8; }
 @media (hover: hover) {
   #file:enabled:hover:not(:focus-visible) + .picker { background: transparent; }
-  .upload:not(.over) #file:enabled:hover:not(:focus-visible) + .picker .drop-outline { opacity: 1; }
+  .upload:not(.over) #file:enabled:hover:not(:focus-visible) + .picker .drop-outline {
+    opacity: 1;
+    stroke: var(--beauty-hover);
+  }
 }
 .upload:not(.over) #file:focus-visible + .picker { outline: 2px solid var(--beauty-link); outline-offset: 3px; }
 .upload.over { background: color-mix(in srgb, var(--beauty-hover) 5%, var(--beauty-background)); }
@@ -271,7 +275,7 @@ svg {
   .upload { transition: background-color .18s ease; }
   .picker { transition: background-color .18s ease, transform .15s ease; }
   #file:active + .picker { transform: scale(.98); }
-  .drop-outline { transition: opacity .16s ease, transform .2s ease-out; }
+  .drop-outline { transition: opacity .16s ease, stroke .16s ease, transform .2s ease-out; }
   .upload:not(.over) > .drop-outline { transform: scale(.95, .9); }
   .over > .drop-outline { animation: trace .65s linear infinite; }
   @media (hover: hover) {
