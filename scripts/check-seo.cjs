@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const origin = 'https://metkaid.com';
-const address = process.argv[2] === '--live' ? origin : 'http://localhost:4173';
+const live = process.argv[2] === '--live';
+const address = live ? origin : 'http://localhost:4173';
 const paths = { en: '/', ru: '/ru/' };
 const locales = { en: 'en_US', ru: 'ru_RU' };
 
@@ -72,16 +73,24 @@ async function checkMetadata(page, lang) {
   return meta;
 }
 
+async function checkRedirect(request, from, to) {
+  const response = await request.get(from + '?ref=test', { maxRedirects: 0 });
+  assert.ok([301, 308].includes(response.status()), from + ' returned ' + response.status());
+  assert.equal(new URL(response.headers().location, from).href, to + '?ref=test');
+}
+
 async function checkPublicFiles(request) {
   const robots = await request.get(address + '/robots.txt');
   assert.equal(robots.status(), 200);
   assert.match(robots.headers()['content-type'], /^text\/plain/);
   assert.match(await robots.text(), /Sitemap: https:\/\/metkaid\.com\/sitemap\.xml/);
   assert.doesNotMatch(await robots.text(), /^Disallow:\s*\/$/mi);
-  for (const [from, to] of [['/ru', '/ru/'], ['/index.html', '/'], ['/ru/index.html', '/ru/']]) {
-    const response = await request.get(address + from + '?ref=test', { maxRedirects: 0 });
-    assert.ok([301, 308].includes(response.status()), from);
-    assert.equal(new URL(response.headers().location, address).href, address + to + '?ref=test');
+  await checkRedirect(request, address + '/ru', address + '/ru/');
+  if (live) {
+    for (const path of Object.values(paths)) {
+      await checkRedirect(request, 'http://metkaid.com' + path, origin + path);
+      await checkRedirect(request, 'https://www.metkaid.com' + path, origin + path);
+    }
   }
   assert.equal((await request.get(address + '/missing-page')).status(), 404);
 }
@@ -104,6 +113,15 @@ async function checkPages(browser) {
     assert.doesNotMatch(response.headers()['x-robots-tag'] || '', /noindex|none/i);
     assert.equal(page.url(), address + path);
     const meta = snapshots[lang] = await checkMetadata(page, lang);
+    const index = address + path + 'index.html';
+    if (live) {
+      // Pages serves the same static HTML, including the canonical link, at both URLs.
+      const alias = await page.request.get(index, { maxRedirects: 0 });
+      assert.equal(alias.status(), 200, index);
+      assert.ok((await alias.body()).equals(await response.body()), index + ' differs from ' + path);
+    } else {
+      await checkRedirect(page.request, index, address + path);
+    }
     assert.equal(await page.getAttribute('#language', 'href'), lang === 'ru' ? '/' : '/ru/');
     const image = await page.request.get(address + new URL(meta.social.image).pathname);
     assert.equal(image.status(), 200);

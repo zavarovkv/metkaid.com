@@ -146,18 +146,25 @@ intro, illustration or logo changes, run `node scripts/render-previews.cjs` to r
 the [English](../assets/img/share-en.png) and [Russian](../assets/img/share-ru.png) cards.
 The generator loads the local pages with JavaScript disabled.
 
-### Publication checklist
+### Publishing to GitHub Pages
 
-1. Configure HTTPS for the canonical host. Publish both HTML pages, `assets/`,
-   the runtime library with its licenses, [robots.txt](../robots.txt) and
-   [sitemap.xml](../sitemap.xml). Omit the local server and tests from the static site.
-   Mirror the security headers from [server.mjs](../server.mjs).
-2. Redirect HTTP and `www` to the canonical host. Permanently redirect `/index.html`
-   to `/` and both `/ru` and `/ru/index.html` to `/ru/`, preserving the query.
-   Return HTTP 404 for unknown paths.
-3. Use `node scripts/check-seo.cjs --live` to check the published URLs and images.
-   Verify both URLs in Google Search Console and Yandex Webmaster, submit
-   `https://metkaid.com/sitemap.xml` and check which URLs are indexed.
+On pushes to `main`, [GitHub Actions](../.github/workflows/check.yml) tests the site
+and publishes both HTML pages, `assets/`, `vendor/`, [robots.txt](../robots.txt)
+and [sitemap.xml](../sitemap.xml). Pull requests run the tests only.
+
+Keep the custom domain `metkaid.com` and **Enforce HTTPS** in the repository’s
+Pages settings. REG.RU hosts the [Pages DNS records](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+The apex uses GitHub’s A and AAAA records. The `www` CNAME points to
+`zavarovkv.github.io.`. Keep the GitHub ownership TXT record in the zone.
+
+Run `node scripts/check-seo.cjs --live` after publication. It checks the HTTP,
+`www` and `/ru` redirects, query strings, both languages, previews and missing pages.
+Pages serves each `index.html` directly. The test compares it with the corresponding
+canonical page at `/` or `/ru/`. The local [server](../server.mjs) redirects explicit
+index URLs and sets additional security headers that Pages does not inherit.
+
+For indexing, verify both URLs in Google Search Console and Yandex Webmaster
+and submit `https://metkaid.com/sitemap.xml`.
 
 See the localization guides from [Google](https://developers.google.com/search/docs/specialty/international/localized-versions)
 and [Yandex](https://yandex.ru/support/webmaster/ru/yandex-indexing/locale-pages)
