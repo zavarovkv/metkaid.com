@@ -126,7 +126,11 @@
       const link = document.createElement('a');
       link.href = downloadUrl;
       link.download = data.copy.name;
+      // Browsers expose the download request, not completion of the disk write.
+      let click;
+      link.onclick = event => { click = event; };
       link.click();
+      if (click && !click.defaultPrevented) window.metkaGoal?.('marked_file_download_success');
     } catch (reason) {
       if (data !== state.result) return;
       if (reason.message === 'changed') return restore('changed');
@@ -233,7 +237,8 @@
       renderFile();
       renderResult();
       result.focus({ preventScroll: true });
-      if (data.copy) await downloadCopy();
+      if (mode === 'inspect') window.metkaGoal?.('pdf_check_success');
+      else if (data.copy) await downloadCopy();
     } catch (reason) {
       if (current !== state) return;
       if (reason.message === 'changed') return restore('changed');

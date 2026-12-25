@@ -327,6 +327,94 @@ async function checkForm(browser) {
   await context.close();
 }
 
+async function checkAnalytics(browser) {
+  const origin = 'https://metkaid.com';
+  const google = 'https://www.googletagmanager.com/gtag/js?id=G-4P8GFQF8BL';
+  const yandex = 'https://mc.yandex.ru/metrika/tag.js?id=115678846';
+  const page = await browser.newPage();
+  page.setDefaultTimeout(7000);
+  const requests = [];
+
+  // Run the production loader against local files. Inspect the actual queues offline.
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) {
+      const path = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+      return route.fulfill({ path: join(__dirname, '..', path) });
+    }
+    requests.push(url.href);
+    return route.fulfill({ contentType: 'text/javascript', body: '' });
+  });
+
+  async function goals(...names) {
+    const calls = await page.evaluate(() => ({
+      ga: window.dataLayer.filter(item => item[0] === 'event').map(item => [...item]),
+      ym: window.ym.a.filter(item => item[1] === 'reachGoal').map(item => [...item]),
+    }));
+    assert.deepEqual(calls.ga, names.map(name => ['event', name]));
+    assert.deepEqual(calls.ym, names.map(name => [115678846, 'reachGoal', name]));
+  }
+
+  const download = 'marked_file_download_success';
+  const check = 'pdf_check_success';
+  await page.goto(origin + '/ru/');
+  await ready(page);
+  assert.deepEqual(requests.sort(), [google, yandex].sort());
+  assert.deepEqual(await page.evaluate(() => [...window.dataLayer[1]]), ['config', 'G-4P8GFQF8BL']);
+  const init = await page.evaluate(() => [...window.ym.a[0]]);
+  assert.deepEqual(init.slice(0, 2), [115678846, 'init']);
+  assert.equal(init[2].webvisor, false);
+
+  const pdf = await fixture(2);
+  await select(page, pdf);
+  await page.click('#action');
+  await page.waitForSelector('#error');
+  await goals();
+  const buffer = await saveCopy(page, 'private-mark');
+  await ready(page);
+  await page.click('#language');
+  await goals(download);
+
+  await page.evaluate(() => {
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      HTMLAnchorElement.prototype.click = click;
+      this.addEventListener('click', event => event.preventDefault(), { once: true });
+      click.call(this);
+    };
+  });
+  await page.click('#download');
+  await goals(download);
+  await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+  await goals(download, download);
+
+  await page.click('[data-mode=inspect]');
+  await select(page, { ...pdf, buffer: Buffer.from('%PDF-1.7\nbroken\n%%EOF') });
+  await page.click('#action');
+  await page.waitForSelector('#error');
+  await goals(download, download);
+  await page.click('#remove');
+  await select(page, { ...pdf, buffer });
+  await page.click('#action');
+  await page.waitForSelector('#result');
+  await goals(download, download, check);
+  await page.reload();
+  await ready(page);
+  await goals();
+  await page.click('#again');
+  await select(page, pdf);
+  await page.click('#action');
+  await page.waitForSelector('#result');
+  await goals(check);
+
+  requests.length = 0;
+  await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
+  await page.reload();
+  await ready(page);
+  assert.deepEqual(requests, []);
+  await page.close();
+}
+
 async function checkStartupFailure(browser) {
   const page = await browser.newPage();
   page.setDefaultTimeout(6000);
@@ -381,6 +469,7 @@ async function run() {
       if (engine === chromium) {
         await checkLocalFile(browser);
         await checkForm(browser);
+        await checkAnalytics(browser);
         await checkStartupFailure(browser);
         await checkUpgrade(browser);
       }

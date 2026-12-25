@@ -64,6 +64,7 @@
   <script defer src="assets/js/pdf.js"></script>
   <script defer src="assets/js/client.js"></script>
   <script defer src="assets/js/filename.js"></script>
+  <script defer src="assets/js/analytics.js" data-optional></script>
   <script defer src="assets/js/app.js"></script>
 </head>
 <body>
@@ -110,7 +111,7 @@
       </button>
     </div>
 
-    <form id="document-form" novalidate>
+    <form id="document-form" class="ym-hide-content ym-disable-submit" novalidate>
       <div class="upload" id="drop" data-nosnippet>
         <div class="paper" aria-hidden="true">
           <svg viewBox="0 0 100 90">
@@ -127,7 +128,7 @@
           <img src="assets/img/mark.svg" width="32" height="32" alt="">
         </div>
         <div id="empty">
-          <input id="file" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
+          <input id="file" class="ym-disable-keys" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
           <p><label for="file" data-i18n="select">Choose a PDF</label> <span data-i18n="drop">or drop it here</span></p>
           <small id="hint" data-i18n="onePDF">One file</small>
         </div>
@@ -150,7 +151,7 @@
             <div id="mark-row">
               <small id="mark-count" hidden></small>
               <label for="mark" data-i18n="mark">Mark</label>
-              <input id="mark" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off"
+              <input id="mark" class="ym-disable-keys" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off"
                 spellcheck="false" placeholder="Unique code for this copy" aria-describedby="mark-hint"
                 data-i18n="placeholder" data-attr="placeholder">
               <p id="mark-hint" data-i18n="markHint">Anyone with the PDF can read the mark. Use a code without personal information.</p>
@@ -245,5 +246,6 @@
       </div>
     </div>
   </footer>
+  <noscript><div class="sr-only"><img src="https://mc.yandex.ru/watch/115678846" alt=""></div></noscript>
 </body>
 </html>

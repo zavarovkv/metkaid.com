@@ -67,6 +67,7 @@
   <script defer="" src="../assets/js/pdf.js"></script>
   <script defer="" src="../assets/js/client.js"></script>
   <script defer="" src="../assets/js/filename.js"></script>
+  <script defer="" src="../assets/js/analytics.js" data-optional=""></script>
   <script defer="" src="../assets/js/app.js"></script>
 </head>
 <body>
@@ -112,7 +113,7 @@
       </button>
     </div>
 
-    <form id="document-form" novalidate="">
+    <form id="document-form" class="ym-hide-content ym-disable-submit" novalidate="">
       <div class="upload" id="drop" data-nosnippet="">
         <div class="paper" aria-hidden="true">
           <svg viewBox="0 0 100 90">
@@ -129,7 +130,7 @@
           <img src="../assets/img/mark.svg" width="32" height="32" alt="">
         </div>
         <div id="empty">
-          <input id="file" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
+          <input id="file" class="ym-disable-keys" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
           <p><label for="file" data-i18n="select" data-en="Choose a PDF">Выберите PDF</label> <span data-i18n="drop" data-en="or drop it here">или перетащите его сюда</span></p>
           <small id="hint" data-i18n="onePDF" data-en="One file">Один файл</small>
         </div>
@@ -151,7 +152,7 @@
             <div id="mark-row">
               <small id="mark-count" hidden=""></small>
               <label for="mark" data-i18n="mark" data-en="Mark">Метка</label>
-              <input id="mark" type="text" required="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Уникальный код копии" aria-describedby="mark-hint" data-i18n="placeholder" data-attr="placeholder" data-en="Unique code for this copy">
+              <input id="mark" class="ym-disable-keys" type="text" required="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Уникальный код копии" aria-describedby="mark-hint" data-i18n="placeholder" data-attr="placeholder" data-en="Unique code for this copy">
               <p id="mark-hint" data-i18n="markHint" data-en="Anyone with the PDF can read the mark. Use a code without personal information.">Метку может прочитать любой, у кого есть PDF. Не указывайте личные данные.</p>
             </div>
             <div id="check-note" hidden="">
@@ -244,6 +245,7 @@
       </div>
     </div>
   </footer>
+  <noscript><div class="sr-only"><img src="https://mc.yandex.ru/watch/115678846" alt=""></div></noscript>
 
 
 </body></html>

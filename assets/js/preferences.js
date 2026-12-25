@@ -20,6 +20,7 @@ const preferences = (() => {
   }
 
   function onError(event) {
+    if (event.target instanceof HTMLScriptElement && event.target.hasAttribute('data-optional')) return;
     if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) failed();
   }
   window.addEventListener('error', onError, true);
