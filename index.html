@@ -96,7 +96,7 @@
     </nav>
   </header>
 
-  <main>
+  <main class="beauty-reading">
     <hgroup>
       <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF watermark</a></h1>
       <p data-i18n="intro">A hidden mark helps you trace a leaked PDF back to its recipient.</p>
@@ -130,13 +130,13 @@
         <div id="empty">
           <input id="file" class="ym-disable-keys" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
           <p><label for="file" data-i18n="select">Choose a PDF</label> <span data-i18n="drop">or drop it here</span></p>
-          <small id="hint" data-i18n="onePDF">One file</small>
+          <small class="beauty-note" id="hint" data-i18n="onePDF">One file</small>
         </div>
         <div id="selection" hidden>
           <div class="file-info">
             <strong id="filename" dir="auto"></strong>
             <button type="button" class="plain" id="name-toggle" aria-controls="filename" aria-expanded="false" hidden></button>
-            <small id="filesize"></small>
+            <small class="beauty-note" id="filesize"></small>
           </div>
           <button type="button" class="plain icon-action" id="remove" aria-label="Remove file"
             data-i18n="remove" data-attr="aria-label" aria-describedby="filename filesize">
@@ -149,16 +149,16 @@
         <div id="editor">
           <div class="field">
             <div id="mark-row">
-              <small id="mark-count" hidden></small>
+              <small class="beauty-note" id="mark-count" hidden></small>
               <label for="mark" data-i18n="mark">Mark</label>
               <input id="mark" class="ym-disable-keys" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off"
-                spellcheck="false" placeholder="Unique code for this copy" aria-describedby="mark-hint"
+                spellcheck="false" placeholder="Recipient code" aria-describedby="mark-hint"
                 data-i18n="placeholder" data-attr="placeholder">
-              <p id="mark-hint" data-i18n="markHint">Anyone with the PDF can read the mark. Use a code without personal information.</p>
+              <p class="beauty-note" id="mark-hint" data-i18n="markHint">Anyone with the PDF can read the mark. Leave out personal information.</p>
             </div>
             <div id="check-note" hidden>
               <strong data-i18n="inspectTitle">What we check</strong>
-              <p data-i18n="inspectBody">We compare the marks across pages and check whether any pages are missing or out of order.</p>
+              <p class="beauty-note" data-i18n="inspectBody">We compare the marks across pages and check whether any pages are missing or out of order.</p>
             </div>
           </div>
         </div>
@@ -178,7 +178,7 @@
             </button>
           </div>
           <span class="sr-only" id="copy-status" role="status"></span>
-          <p id="detail"></p>
+          <p class="beauty-note" id="detail"></p>
         </section>
       </div>
       <div class="actions">
@@ -196,13 +196,13 @@
       </div>
     </form>
     <div class="workspace-tools" data-nosnippet>
-      <p id="error" role="alert" tabindex="-1" hidden></p>
-      <p id="storage-error" role="status" hidden></p>
+      <p class="beauty-note" id="error" role="alert" tabindex="-1" hidden></p>
+      <p class="beauty-note" id="storage-error" role="status" hidden></p>
     </div>
 
     <section id="help" aria-labelledby="help-title" tabindex="-1">
       <h2 id="help-title"><a class="heading-scroll" href="#help" data-i18n="help">How it works</a></h2>
-      <p id="privacy-note" data-i18n="privacy">Your browser saves the file and mark on your device.</p>
+      <p id="privacy-note" data-i18n="privacy">Your browser remembers the file and mark until you clear them.</p>
       <ol class="beauty-steps">
         <li>
           <span class="beauty-step-marker" aria-hidden="true">1</span>

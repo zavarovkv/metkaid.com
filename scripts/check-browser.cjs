@@ -47,7 +47,7 @@ async function checkErrorSpacing(page) {
     return [gap, getComputedStyle(note).fontSize];
   });
   assert.ok(Math.abs(gap - 8) < .01);
-  assert.equal(fontSize, '14px');
+  assert.equal(fontSize, page.viewportSize().width <= 768 ? '15px' : '14px');
 }
 
 async function checkFormSpacing(page, width) {
@@ -55,15 +55,31 @@ async function checkFormSpacing(page, width) {
     const style = getComputedStyle(node);
     return {
       fontSize: style.fontSize,
+      lineHeight: style.lineHeight,
       letterSpacing: style.letterSpacing,
       width: node.clientWidth,
       fits: node.scrollWidth <= node.clientWidth,
     };
   });
-  assert.equal(intro.fontSize, width <= 640 ? '16px' : '18px');
+  const mobile = width <= 768;
+  assert.equal(intro.fontSize, mobile ? '19px' : '18px');
+  assert.equal(intro.lineHeight, mobile ? '29px' : '28px');
+  assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el).fontSize), mobile ? '32px' : '44px');
+  assert.equal(await page.locator('#help li p').first().evaluate(el => getComputedStyle(el).fontSize), intro.fontSize);
   assert.equal(intro.letterSpacing, 'normal');
   assert.equal(intro.width, await page.locator('#document-form').evaluate(node => node.clientWidth));
   assert.ok(intro.fits);
+  assert.ok(await page.locator('#mark').evaluate(input => {
+    const style = getComputedStyle(input);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = style.font;
+    const width = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    return ctx.measureText(input.placeholder).width <= width;
+  }), 'The placeholder should fit without clipping');
+  assert.equal(await page.locator('.modes button').evaluateAll(buttons => buttons.every(button => {
+    const label = button.querySelector('span');
+    return button.offsetHeight >= 44 && label.offsetHeight < 2 * parseFloat(getComputedStyle(label).lineHeight);
+  })), true);
   assert.equal(await page.isVisible('#mark-hint'), true);
   assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
   const { gaps, hintGap, line, uploadHeight } = await page.evaluate(() => {
@@ -184,7 +200,7 @@ async function check(browser, width, colorScheme) {
   await page.goto(address);
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
-  assert.equal(await page.textContent('#hint'), 'One file up to 100 MB');
+  assert.equal(await page.textContent('#hint'), 'Up to 100 MB. Your PDF stays on this device.');
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme);
   assert.deepEqual(await page.locator('link[rel=stylesheet]').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))),
     ['assets/css/beauty.css', 'assets/css/metka.css']);
@@ -211,7 +227,7 @@ async function check(browser, width, colorScheme) {
   await page.reload();
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'ru');
-  assert.equal(await page.textContent('#hint'), 'Один файл до 100 МБ');
+  assert.equal(await page.textContent('#hint'), 'До 100 МБ. Файл остается на устройстве.');
   await checkFormSpacing(page, width);
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme === 'light' ? 'dark' : 'light');
   const layout = await positions(page);
