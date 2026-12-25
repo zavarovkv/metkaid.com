@@ -60,6 +60,8 @@ const i18n = (() => {
   };
 
   const ru = {
+    noScript: 'Включите JavaScript для работы с PDF.',
+    onePDF: 'Один файл',
     scrollHeading: 'Прокрутить заголовок к верхнему краю',
     title: 'MetkaID — невидимые метки для PDF',
     description: 'MetkaID сохраняет невидимую метку в двух местах на каждой странице PDF. Если одна запись исчезнет, сервис прочитает вторую. Файлы остаются на вашем устройстве.',
@@ -151,11 +153,11 @@ const i18n = (() => {
     failed: 'Не удалось обработать PDF. Попробуйте еще раз.',
   };
 
-  // The English page is also the source of its static labels.
+  // The generated Russian page keeps the English labels for in-place navigation.
   const labels = document.querySelectorAll('[data-i18n]');
   for (const node of labels) {
     const { i18n: key, attr } = node.dataset;
-    en[key] = attr ? node.getAttribute(attr) : node.textContent;
+    en[key] = node.dataset.en ?? (attr ? node.getAttribute(attr) : node.textContent);
   }
 
   function text(key, values = {}) {

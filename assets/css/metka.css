@@ -149,7 +149,7 @@ svg {
   overflow: auto;
   overscroll-behavior: contain;
 }
-.menu-open #main-navigation a {
+.menu-open #main-navigation > a {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -181,7 +181,7 @@ svg {
 #check-note p { margin: .25rem 0 0; color: var(--beauty-muted); }
 .upload {
   --upload-yellow: #ffda26;
-  --beauty-surface: color-mix(in srgb, var(--upload-yellow) 30%, var(--beauty-background));
+  --beauty-surface: color-mix(in srgb, var(--upload-yellow) 16%, var(--beauty-background));
   --beauty-control-border: #9c7910;
   position: relative;
   display: flex;
@@ -190,20 +190,22 @@ svg {
   gap: .75rem;
   min-block-size: 9.5rem;
   padding: .5rem .875rem;
-  border: 1px dashed var(--beauty-control-border);
+  border: 2px dashed var(--beauty-control-border);
   border-radius: var(--beauty-radius);
   background: var(--beauty-surface);
   isolation: isolate;
 }
 [data-theme="dark"] .upload {
-  --beauty-surface: color-mix(in srgb, var(--upload-yellow) 12%, var(--beauty-background));
+  --beauty-surface: color-mix(in srgb, var(--upload-yellow) 14%, var(--beauty-background));
   --beauty-control-border: #b89a3d;
   --beauty-muted: #bbb9ae;
 }
 .upload.filled {
+  min-block-size: 5.5rem;
   border-color: transparent;
   justify-content: flex-start;
-  padding-inline: calc(.5rem - 1px);
+  padding-block: .375rem;
+  padding-inline: calc(.5rem - 2px);
 }
 .upload::before {
   content: "";
@@ -371,7 +373,7 @@ svg {
 body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
 .footer-bar { justify-content: space-between; gap: .75rem; }
 .footer-controls { --size: 28px; gap: 10px; }
-.footer-controls button {
+.footer-controls > .plain {
   display: grid;
   place-items: center;
   width: var(--size);
@@ -379,6 +381,7 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   color: var(--beauty-heading);
   font-size: .9375rem;
   border-radius: 50%;
+  text-decoration: none;
 }
 .lang-toggle:is(:hover, :focus-visible) { color: var(--beauty-hover); }
 .theme-toggle:is(:hover, :focus-visible) { color: #b77c00; }

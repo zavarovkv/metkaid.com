@@ -66,9 +66,9 @@ async function checkHeadings(browser) {
   assert.equal(await help.getAttribute('href'), '#help');
   await page.fill('#mark', 'private@example.org');
   await page.keyboard.press('Alt+ArrowDown');
-  assert.equal(page.url(), address + '#check');
+  assert.equal(page.url(), address + 'ru/#check');
   await page.click('#uses-title .heading-scroll');
-  assert.equal(page.url(), address + '#uses');
+  assert.equal(page.url(), address + 'ru/#uses');
   await page.reload();
   await ready(page);
   assert.equal(await page.inputValue('#mark'), 'private@example.org');
@@ -93,6 +93,45 @@ async function checkLocalFile(browser) {
   assert.equal(await page.textContent('#mark-text'), 'order-42');
   assert.equal(workers.length, 2);
   for (const url of workers) assert.match(url, /^blob:/);
+  await page.close();
+}
+
+async function checkLanguages(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(7500);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(response.url());
+  });
+  const response = await page.goto(address + 'ru?from=test#help');
+  await ready(page);
+  assert.equal(page.url(), address + 'ru/?from=test#help');
+  assert.match(await response.text(), /<html lang="ru">/);
+  assert.equal(await page.textContent('h1'), 'Невидимая метка для PDF');
+  assert.equal(await page.getAttribute('#language', 'href'), '/?from=test#help');
+  assert.equal(await page.getAttribute('#language', 'hreflang'), 'en');
+  await select(page, await fixture(1));
+  await page.fill('#mark', 'Заказ 42');
+  await page.click('#language');
+  assert.equal(page.url(), address + '?from=test#help');
+  assert.equal(await page.textContent('h1'), 'Invisible PDF marks');
+  assert.equal(await page.title(), 'MetkaID — Invisible PDF marks');
+  await page.goBack();
+  await page.waitForSelector('html[lang=ru]', { state: 'attached' });
+  assert.equal(await page.inputValue('#mark'), 'Заказ 42');
+  const bytes = await saveCopy(page, 'Заказ 42');
+  await page.goForward();
+  await page.waitForSelector('html[lang=en]', { state: 'attached' });
+  assert.equal(await page.textContent('#mark-text'), 'Заказ 42');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  await page.click('#language');
+  assert.equal(page.url(), address + 'ru/?from=test#help');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+  assert.deepEqual(readFileSync(await file.path()), bytes);
+  assert.deepEqual(errors, []);
   await page.close();
 }
 
@@ -300,6 +339,7 @@ async function run() {
     const browser = await engine.launch();
     try {
       await checkHeadings(browser);
+      await checkLanguages(browser);
       await checkPageChanges(browser);
       await checkTabs(browser);
       if (engine === chromium) {

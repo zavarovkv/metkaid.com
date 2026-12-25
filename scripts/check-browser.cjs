@@ -5,6 +5,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { compileFunction } = require('node:vm');
 const { chromium } = require('playwright');
+const renderRussianPage = require('./render-ru.cjs');
 
 const address = 'http://localhost:4173/';
 const mark = 'reader+42@example.org';
@@ -208,15 +209,19 @@ async function check(browser, width, colorScheme) {
   await checkCaptions(page);
 
   const source = await fixture();
-  const english = await positions(page);
+  const empty = await positions(page);
   const longName = 'long'.repeat(50) + '.PDF';
   await page.setInputFiles('#file', { ...source, name: longName });
   await ready(page);
+  const selected = await positions(page);
+  assert.deepEqual(selected[0], empty[0]);
+  assert.deepEqual(selected[1], [empty[1][0], 88]);
+  assert.equal(empty[2][0] - selected[2][0], empty[1][1] - 88);
   await checkActions(page);
   await page.click('#language');
   await checkActions(page);
   await page.click('#language');
-  assert.deepEqual(await positions(page), english);
+  assert.deepEqual(await positions(page), selected);
   assert.equal(await page.isVisible('#file'), false);
   assert.equal(await page.textContent('#filename'), longName);
   assert.equal(await page.getAttribute('#filename', 'title'), longName);
@@ -245,6 +250,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.textContent('#filename'), example);
   await page.click('#remove');
   assert.equal(await page.isVisible('#empty'), true);
+  assert.deepEqual(await positions(page), empty);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
   assert.equal(await page.inputValue('#mark'), mark);
   await page.fill('#mark', '');
@@ -258,14 +264,14 @@ async function check(browser, width, colorScheme) {
   assert.ok(selection.x + selection.width <= drop.x + drop.width);
   assert.equal(await page.getAttribute('#remove', 'aria-label'), 'Remove file');
   assert.equal(await page.locator('#selection :is(button, label, a):visible').count(), 1);
-  assert.deepEqual(await positions(page), english);
+  assert.deepEqual(await positions(page), selected);
   await page.click('[data-mode=inspect]');
-  assert.deepEqual(await positions(page), english);
+  assert.deepEqual(await positions(page), empty);
   await page.click('[data-mode=mark]');
   await page.locator('#action').press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'mark');
   await checkCaptions(page);
-  assert.deepEqual(await positions(page), english);
+  assert.deepEqual(await positions(page), selected);
   await page.fill('#mark', mark);
   await page.reload();
   await ready(page);
@@ -283,7 +289,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(closeButton.x, copyButton.x);
   assert.equal(closeButton.width, 44);
   assert.equal(copyButton.width, 44);
-  assert.deepEqual(await positions(page), english);
+  assert.deepEqual(await positions(page), selected);
   await page.reload();
   await ready(page);
   assert.equal(await page.isVisible('#remove'), true);
@@ -348,6 +354,9 @@ async function checkStorageFailure(browser) {
   assert.equal(await page.isVisible('#privacy-note'), false);
   await page.setInputFiles('#file', await fixture());
   await page.fill('#mark', 'Заказ № 77');
+  await page.click('#language');
+  assert.equal(page.url(), address + 'ru/');
+  assert.equal(await page.inputValue('#mark'), 'Заказ № 77');
   await download(page, '#action');
   assert.equal(await page.textContent('#mark-text'), 'Заказ № 77');
   await page.close();
@@ -357,6 +366,8 @@ async function checkStorageFailure(browser) {
 async function run() {
   const browser = await chromium.launch();
   try {
+    assert.equal(await renderRussianPage(browser), readFileSync(join(__dirname, '../ru/index.html'), 'utf8'),
+      'Run node scripts/render-ru.cjs to refresh ru/index.html');
     await check(browser, 1280, 'light');
     await check(browser, 769, 'dark');
     await check(browser, 768, 'light');

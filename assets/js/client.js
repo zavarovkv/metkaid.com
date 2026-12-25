@@ -1,6 +1,8 @@
 'use strict';
 
 const pdfClient = (() => {
+  // Resolve once from this script, independent of in-page language changes.
+  const workerURL = new URL('worker.js', document.currentScript.src);
   function fileError(file) {
     if (!/\.pdf$/i.test(file.name)) return 'notPDF';
     if (!file.size) return 'emptyFile';
@@ -30,7 +32,7 @@ const pdfClient = (() => {
   let localWorkerURL;
   async function localWorker() {
     if (!localWorkerURL) {
-      await Promise.all([loadScript('vendor/pdf-lib.min.js'), loadScript('assets/js/worker.js')]);
+      await Promise.all([loadScript(new URL('../../vendor/pdf-lib.min.js', workerURL)), loadScript(workerURL)]);
       const code = [
         "'use strict';", 'const pdfLimits = ' + JSON.stringify(pdfLimits) + ';',
         markLength, markIssue, pdfFileIssue, createPDFProcessor, installPDFWorker, loadPDFLibrary,
@@ -42,7 +44,7 @@ const pdfClient = (() => {
   }
 
   async function runWorker(request) {
-    const url = location.protocol === 'file:' ? await localWorker() : 'assets/js/worker.js';
+    const url = location.protocol === 'file:' ? await localWorker() : workerURL;
     const worker = new Worker(url);
     let timer;
     try {

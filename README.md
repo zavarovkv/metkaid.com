@@ -8,15 +8,16 @@ Document processing works locally with no upload or external services.
 ## Run locally
 
 With Node.js installed, double-click `MetkaID.command` on macOS or run `node server.mjs`
-from this directory. Open [http://localhost:4173](http://localhost:4173).
+from this directory. Open [the English page](http://localhost:4173/) or
+[the Russian page](http://localhost:4173/ru/).
 Press Ctrl+C in the terminal to stop the server. No build or package installation is required.
 
-The interface starts in English and follows the system theme. Use the footer to switch
-between English and Russian or choose a light or dark theme. The mobile menu also
-provides these controls, a link to the instructions and a contact email.
+The URL sets the language. The root path `/` opens in English and `/ru/` in Russian.
+Switching languages in the footer or mobile menu preserves the current form, query
+and section link. Both pages follow the system theme until you choose a light or dark theme.
+The mobile menu also includes a link to the instructions and a contact email.
 Click a heading or use Enter or Space on its link to align it with the top of
 the viewport. Alt/Option + ↑ or ↓ moves between headings outside the form.
-Section links keep the same fragment in both languages.
 
 ## Mark and check a PDF
 
@@ -89,8 +90,9 @@ Legacy results have no source ID, so the app requests another processing run.
 Use **×** beside the filename to remove that PDF and its result while keeping the
 mark you entered. Checking a PDF never replaces your draft with a detected mark.
 Use **Clear workspace** to remove the current workspace, particularly on shared devices.
-Downloaded files are independent. Language and theme preferences use localStorage and
-survive clearing the workspace. A pending edit can be recovered once from sessionStorage
+Downloaded files are independent. The theme is stored in localStorage and survives
+clearing the workspace. Only direct `file:` access also stores the language there.
+A pending edit can be recovered once from sessionStorage
 if a reload interrupts an IndexedDB write. If browser storage is blocked, processing still works
 but the page warns that changes may not survive a reload.
 
@@ -120,7 +122,13 @@ node scripts/check-browser.cjs
 node scripts/check-regressions.cjs
 ```
 
-The first suite checks the interface in Chromium. The second covers navigation,
+The English page [index.html](index.html) is the source template. After changing it
+or the Russian strings in [locale.js](assets/js/locale.js), run `node scripts/render-ru.cjs`
+with Playwright and Chromium installed as above. Commit the generated [ru/index.html](ru/index.html)
+so static hosts can serve the translated page directly.
+
+The first suite checks the interface in Chromium and verifies that the Russian page
+is up to date. The second covers navigation,
 concurrent tabs and stale downloads in all three engines, plus migration, direct file
 access and delayed startup in Chromium. [GitHub Actions](.github/workflows/check.yml)
 runs the unit tests and both suites on pushes and pull requests.

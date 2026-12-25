@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="alternate" hreflang="en" href="/">
+  <link rel="alternate" hreflang="ru" href="/ru/">
+  <link rel="alternate" hreflang="x-default" href="/">
   <title data-i18n="title">MetkaID — Invisible PDF marks</title>
   <meta name="description" data-i18n="description" data-attr="content" content="Add an invisible mark in two places on every PDF page. MetkaID can read it even if one record is removed. Your files stay on your device.">
   <link rel="icon" href="assets/img/mark.svg">
@@ -55,7 +58,7 @@
       <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF marks</a></h1>
       <p data-i18n="intro">Mark each PDF with an order number to trace copies shared online.</p>
     </hgroup>
-    <noscript>Enable JavaScript to work with PDFs.</noscript>
+    <noscript data-i18n="noScript">Enable JavaScript to work with PDFs.</noscript>
     <div class="modes" role="group" aria-label="PDF action" data-i18n="modes" data-attr="aria-label">
       <button type="button" class="plain" data-mode="mark" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4L5 15zM13 20h7"/></svg><span data-i18n="markMode">Add a mark</span>
@@ -84,7 +87,7 @@
         <div id="empty">
           <input id="file" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
           <p><label for="file" data-i18n="select">Choose a PDF</label> <span data-i18n="drop">or drop it here</span></p>
-          <small id="hint">One file</small>
+          <small id="hint" data-i18n="onePDF">One file</small>
         </div>
         <div id="selection" hidden>
           <div class="file-info">
@@ -121,7 +124,7 @@
           <h2 id="outcome"></h2>
           <div id="mark-result" hidden>
             <bdi id="mark-text"></bdi>
-            <button type="button" class="plain icon-action" id="copy" aria-label="Copy mark">
+            <button type="button" class="plain icon-action" id="copy" aria-label="Copy mark" data-i18n="copy" data-attr="aria-label">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g class="copy-icon">
                   <rect x="8" y="8" width="12" height="13" rx="2"/>
@@ -137,7 +140,7 @@
       </div>
       <div class="actions">
         <button id="action" class="primary" type="submit">
-          <svg aria-hidden="true"><use href="#down"/></svg><span>Download marked PDF</span>
+          <svg aria-hidden="true"><use href="#down"/></svg><span data-i18n="markAction">Download marked PDF</span>
         </button>
         <button type="button" id="again" class="primary" data-i18n="inspectAgain" hidden>Check another PDF</button>
         <button type="button" class="primary" id="download" hidden>
@@ -193,7 +196,7 @@
     <div class="footer-bar">
       <span class="footer-copy">© <time id="year">2026</time> MetkaID</span>
       <div class="footer-controls">
-        <button type="button" class="plain lang-toggle" id="language" aria-label="Switch to Russian (RU)">RU</button>
+        <a class="plain lang-toggle" id="language" href="/ru/" hreflang="ru" aria-label="Switch to Russian (RU)">RU</a>
         <button type="button" class="plain theme-toggle" id="theme" aria-label="Switch to dark theme">
           <svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4.4"/>

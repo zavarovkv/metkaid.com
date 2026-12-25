@@ -18,10 +18,18 @@ const policy = [
 
 const server = createServer(async (req, res) => {
   const path = req.url.split('?')[0];
-  const file = path === '/' ? '/index.html' : path;
-  const valid = /^\/(?:index\.html|assets\/(?:css|js|img)\/[a-z-]+\.(?:css|js|svg)|assets\/fonts\/inter-(?:300|500|600)\.woff2|vendor\/pdf-lib\.min\.js)$/.test(file);
-  if (!valid || !['HEAD', 'GET'].includes(req.method) ||
+  if (!['HEAD', 'GET'].includes(req.method) ||
       !['localhost:' + port, '127.0.0.1:' + port].includes(req.headers.host)) {
+    res.writeHead(404).end();
+    return;
+  }
+  if (path === '/ru') {
+    res.writeHead(308, { Location: '/ru/' + req.url.slice(path.length) }).end();
+    return;
+  }
+  const file = path.endsWith('/') ? path + 'index.html' : path;
+  const valid = /^\/(?:(?:ru\/)?index\.html|assets\/(?:css|js|img)\/[a-z-]+\.(?:css|js|svg)|assets\/fonts\/inter-(?:300|500|600)\.woff2|vendor\/pdf-lib\.min\.js)$/.test(file);
+  if (!valid) {
     res.writeHead(404).end();
     return;
   }

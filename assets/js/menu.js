@@ -32,7 +32,7 @@
 
   toggle.addEventListener('click', () => setOpen(navigation.hidden));
   navigation.addEventListener('click', event => {
-    if (mobile.matches && event.target.closest('a')) reset();
+    if (mobile.matches && event.target.closest('#main-navigation > a')) reset();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && mobile.matches && !navigation.hidden) {
