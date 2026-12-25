@@ -41,6 +41,7 @@ async function checkMetadata(page, lang) {
   assert.equal(await page.getAttribute('html', 'lang'), lang);
   assert.equal(await page.locator('h1').count(), 1);
   assert.equal(await page.locator('h1').isVisible(), true);
+  assert.match(await page.textContent('hgroup p'), lang === 'ru' ? /авторов и издателей/ : /authors and publishers/);
   assert.equal(await page.locator('#help h3').count(), 3);
   assert.equal(await page.getAttribute('#language', 'hreflang'), other);
   assert.equal(meta.canonical, expected);

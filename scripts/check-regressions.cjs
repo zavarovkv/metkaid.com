@@ -53,27 +53,33 @@ async function checkHeadings(browser) {
   assert.equal(await page.evaluate(() => history.length), count);
   await help.press('Enter');
   await page.waitForURL(address + '#help');
-  assert.ok(Math.abs((await page.locator('#help-title').boundingBox()).y - 24) <= 1);
-  for (const id of ['original', 'create', 'check', 'uses']) {
+  // The last section can be shorter than the viewport.
+  const helpOffset = await page.locator('#help-title').evaluate(heading => {
+    const top = heading.getBoundingClientRect().top + scrollY;
+    const maxScroll = document.documentElement.scrollHeight - innerHeight;
+    return scrollY - Math.min(top - 24, maxScroll);
+  });
+  assert.ok(Math.abs(helpOffset) <= 1);
+  for (const id of ['original', 'create', 'check']) {
     await page.keyboard.press('Alt+ArrowDown');
     await page.waitForURL(address + '#' + id);
     assert.equal(await page.evaluate(() => document.activeElement.hash), '#' + id);
   }
   await page.keyboard.press('Alt+ArrowUp');
-  await page.waitForURL(address + '#check');
+  await page.waitForURL(address + '#create');
   await page.click('#language');
-  await page.waitForURL(address + 'ru/#check');
+  await page.waitForURL(address + 'ru/#create');
   assert.equal(await help.innerText(), 'Как это работает');
   assert.equal(await help.getAttribute('href'), '#help');
   await page.fill('#mark', 'private@example.org');
   await page.keyboard.press('Alt+ArrowDown');
-  assert.equal(await page.evaluate(() => location.href), address + 'ru/#check');
-  await page.click('#uses-title .heading-scroll');
-  await page.waitForURL(address + 'ru/#uses');
+  assert.equal(await page.evaluate(() => location.href), address + 'ru/#create');
+  await page.click('#check .heading-scroll');
+  await page.waitForURL(address + 'ru/#check');
   await page.reload();
   await ready(page);
   assert.equal(await page.inputValue('#mark'), 'private@example.org');
-  assert.ok(await page.locator('#uses-title').evaluate(heading => heading.getBoundingClientRect().top < innerHeight));
+  assert.ok(await page.locator('#check').evaluate(heading => heading.getBoundingClientRect().top < innerHeight));
   await context.close();
 }
 
@@ -295,7 +301,7 @@ async function checkForm(browser) {
   release();
   await ready(page);
   assert.equal(await page.locator('#startup').count(), 0);
-  assert.equal(await page.textContent('#uses-title'), 'Для кого');
+  assert.match(await page.textContent('hgroup p'), /авторов и издателей/);
   assert.equal(await page.textContent('#mark-text'), text);
   await page.unroute('**/assets/js/app.js');
   await page.click('#remove');

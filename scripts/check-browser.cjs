@@ -51,6 +51,19 @@ async function checkErrorSpacing(page) {
 }
 
 async function checkFormSpacing(page, width) {
+  const intro = await page.locator('hgroup p').evaluate(node => {
+    const style = getComputedStyle(node);
+    return {
+      fontSize: style.fontSize,
+      letterSpacing: style.letterSpacing,
+      width: node.clientWidth,
+      fits: node.scrollWidth <= node.clientWidth,
+    };
+  });
+  assert.equal(intro.fontSize, width <= 640 ? '16px' : '18px');
+  assert.equal(intro.letterSpacing, 'normal');
+  assert.equal(intro.width, await page.locator('#document-form').evaluate(node => node.clientWidth));
+  assert.ok(intro.fits);
   const { gaps, line, uploadHeight } = await page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
     return {
@@ -139,7 +152,7 @@ async function checkNavigation(page, width) {
   assert.equal(await page.evaluate(() => document.activeElement.id), 'help');
   assert.equal(await page.isVisible('footer #language'), true);
   assert.equal(await page.locator('main').evaluate(node => node.inert), false);
-  for (const hash of ['#help', '#original', '#create', '#check', '#uses']) {
+  for (const hash of ['#help', '#original', '#create', '#check']) {
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.hash), hash);
   }
@@ -195,6 +208,7 @@ async function check(browser, width, colorScheme) {
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'ru');
   assert.equal(await page.textContent('#hint'), 'Один файл до 100 МБ');
+  await checkFormSpacing(page, width);
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme === 'light' ? 'dark' : 'light');
   const layout = await positions(page);
   await page.locator('#action').press('Enter');

@@ -75,11 +75,11 @@ main {
   --section-gap: clamp(3rem, 8vw, 4rem);
 }
 hgroup { margin-block-end: 1.5rem; }
-hgroup h1, hgroup p, #help h3 { text-wrap: balance; }
+hgroup h1, #help h3 { text-wrap: balance; }
 hgroup p { font-size: 1.125rem; margin-block-start: .75rem; }
-#help p, #uses p, #check-note p, #detail, #error { text-wrap: pretty; }
+#help p, #check-note p, #detail, #error { text-wrap: pretty; }
 /* Hugo Mini's heading links keep the surrounding typography. */
-#help, #uses, main :is(h1, h2, h3):has(> .heading-scroll) {
+#help, main :is(h1, h2, h3):has(> .heading-scroll) {
   scroll-margin-block-start: 1.5rem;
 }
 main :is(h1, h2, h3):has(> .heading-scroll) { cursor: pointer; }
@@ -372,8 +372,6 @@ svg {
 #help ol { margin-block: 1.5rem; max-inline-size: none; }
 #help .beauty-steps > li::after { content: none; }
 #privacy-note { margin-block-start: .75rem; }
-#uses { margin-block-start: var(--section-gap); }
-#uses p { margin-block-start: .75rem; color: var(--beauty-muted); }
 #help h3 { font-size: 1rem; }
 #help p { color: var(--beauty-muted); }
 body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
