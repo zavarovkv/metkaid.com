@@ -3,11 +3,56 @@
 <html lang="ru"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="alternate" hreflang="en" href="/">
-  <link rel="alternate" hreflang="ru" href="/ru/">
-  <link rel="alternate" hreflang="x-default" href="/">
-  <title data-i18n="title" data-en="MetkaID — Invisible PDF marks">MetkaID — невидимые метки для PDF</title>
-  <meta name="description" data-i18n="description" data-attr="content" content="Добавьте невидимую метку с номером заказа на каждую страницу PDF или прочитайте метку в готовой копии. Файлы остаются на вашем устройстве." data-en="Add an invisible order number to each PDF page or read the mark on a shared copy. Files stay on your device.">
+  <title data-i18n="title" data-en="Add or Check an Invisible PDF Watermark | MetkaID">Невидимый водяной знак в PDF — добавить или проверить | MetkaID</title>
+  <meta name="description" data-i18n="description" data-attr="content" content="Добавьте номер заказа на каждую страницу PDF. Если копия попадёт в сеть, прочитайте скрытую метку и найдите заказ. Файлы остаются на вашем устройстве." data-en="Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://metkaid.com/ru/">
+  <link rel="alternate" hreflang="en" href="https://metkaid.com/">
+  <link rel="alternate" hreflang="ru" href="https://metkaid.com/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://metkaid.com/">
+  <meta property="og:site_name" content="MetkaID">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://metkaid.com/ru/">
+  <meta property="og:title" content="Невидимый водяной знак в PDF — добавить или проверить | MetkaID">
+  <meta property="og:description" content="Добавьте номер заказа на каждую страницу PDF. Если копия попадёт в сеть, прочитайте скрытую метку и найдите заказ. Файлы остаются на вашем устройстве.">
+  <meta property="og:image" content="https://metkaid.com/assets/img/share-ru.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MetkaID — Невидимая метка для PDF">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Невидимый водяной знак в PDF — добавить или проверить | MetkaID">
+  <meta name="twitter:description" content="Добавьте номер заказа на каждую страницу PDF. Если копия попадёт в сеть, прочитайте скрытую метку и найдите заказ. Файлы остаются на вашем устройстве.">
+  <meta name="twitter:image" content="https://metkaid.com/assets/img/share-ru.png">
+  <meta name="twitter:image:alt" content="MetkaID — Невидимая метка для PDF">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://metkaid.com/#website",
+      "url": "https://metkaid.com/",
+      "name": "MetkaID",
+      "inLanguage": [
+        "en",
+        "ru"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "url": "https://metkaid.com/ru/",
+      "name": "Невидимый водяной знак в PDF — добавить или проверить | MetkaID",
+      "description": "Добавьте номер заказа на каждую страницу PDF. Если копия попадёт в сеть, прочитайте скрытую метку и найдите заказ. Файлы остаются на вашем устройстве.",
+      "image": "https://metkaid.com/assets/img/share-ru.png",
+      "inLanguage": "ru",
+      "isPartOf": {
+        "@id": "https://metkaid.com/#website"
+      }
+    }
+  ]
+}</script>
   <link rel="icon" href="../assets/img/mark.svg">
   <link rel="preload" href="../assets/fonts/inter-300.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="preload" href="../assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin="">
@@ -54,7 +99,7 @@
 
   <main>
     <hgroup>
-      <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading" data-en="Invisible PDF marks">Невидимая метка для PDF</a></h1>
+      <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading" data-en="Invisible PDF watermark">Невидимая метка для PDF</a></h1>
       <p data-i18n="intro" data-en="If your PDF appears online, trace the copy back to the order.">Если ваш PDF попадёт в сеть, метка поможет найти заказ.</p>
     </hgroup>
     <noscript data-i18n="noScript" data-en="Enable JavaScript to work with PDFs.">Включите JavaScript для работы с PDF.</noscript>
@@ -68,7 +113,7 @@
     </div>
 
     <form id="document-form" novalidate="">
-      <div class="upload" id="drop">
+      <div class="upload" id="drop" data-nosnippet="">
         <div class="paper" aria-hidden="true">
           <svg viewBox="0 0 100 90">
             <g transform="rotate(-13 50 45)"><rect x="21" y="12" width="53" height="67" rx="6" class="back"></rect></g>
@@ -100,7 +145,7 @@
         </div>
       </div>
 
-      <div class="workspace">
+      <div class="workspace" data-nosnippet="">
         <div id="editor">
           <div class="field">
             <div id="mark-row">
@@ -147,34 +192,34 @@
         </button>
       </div>
     </form>
-    <div class="workspace-tools">
+    <div class="workspace-tools" data-nosnippet="">
       <p id="error" role="alert" tabindex="-1" hidden=""></p>
       <p id="storage-error" role="status" hidden=""></p>
     </div>
 
     <section id="help" aria-labelledby="help-title" tabindex="-1">
       <h2 id="help-title"><a class="heading-scroll" href="#help" data-i18n="help" data-en="How it works">Как это работает</a></h2>
-      <p id="privacy-note" data-i18n="privacy" data-en="Your PDF stays on your device. Your browser saves the file and the mark.">PDF остаётся на вашем устройстве. Браузер запоминает файл и метку.</p>
+      <p id="privacy-note" data-i18n="privacy" data-en="Your browser saves the file and mark on your device.">Файл и метка сохраняются в вашем браузере.</p>
       <ol class="beauty-steps">
         <li>
           <span class="beauty-step-marker" aria-hidden="true">1</span>
           <div>
-            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle" data-en="Choose the PDF you sell">Выберите PDF, который продаёте</a></h3>
-            <p data-i18n="originalBody" data-en="Start with the same original for each buyer. MetkaID marks a separate copy.">Для каждого покупателя берите один и тот же оригинал. MetkaID поставит метку только на копии.</p>
+            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle" data-en="Choose your PDF">Выберите PDF</a></h3>
+            <p data-i18n="originalBody" data-en="MetkaID creates a buyer’s copy and leaves your original untouched.">MetkaID создаст копию для покупателя. Оригинал останется без изменений.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">2</span>
           <div>
             <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle" data-en="Add the order number">Добавьте номер заказа</a></h3>
-            <p data-i18n="createBody" data-en="Enter it in the “Mark” field and download the buyer’s copy. The number stays hidden on every page.">Введите его в поле «Метка» и скачайте копию для покупателя. Номер сохранится на каждой странице. При чтении он незаметен.</p>
+            <p data-i18n="createBody" data-en="Download the copy. The number stays hidden on every page.">Скачайте копию с меткой на каждой странице. При чтении метка незаметна.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
-            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle" data-en="Find the matching order">Найдите заказ по метке</a></h3>
-            <p data-i18n="checkBody" data-en="Found your PDF online? Select “Check a PDF”, open the file and look up the mark in your order history.">Нашли свой PDF в сети? Откройте его во вкладке «Проверить PDF» и сверьте метку со списком заказов.</p>
+            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle" data-en="Check a copy">Проверьте копию</a></h3>
+            <p data-i18n="checkBody" data-en="Found your PDF online? Open it under “Check a PDF” to read the order number.">Нашли свой PDF в сети? Откройте его во вкладке «Проверить PDF», чтобы узнать номер заказа.</p>
           </div>
         </li>
       </ol>
@@ -182,8 +227,7 @@
 
     <section id="uses" aria-labelledby="uses-title">
       <h2 id="uses-title"><a class="heading-scroll" href="#uses" data-i18n="uses" data-en="Who it’s for">Для кого</a></h2>
-      <p data-i18n="salesProtection" data-en="Authors and publishers who sell books, guides or course materials as PDFs and want to discourage sharing after a purchase.">Для авторов и издателей, которые продают книги, гайды и материалы курсов в PDF.</p>
-      <p data-i18n="salesProtectionUse" data-en="Try adding a note to your delivery email. “This copy contains your order number. Please keep it for personal use.”">Чтобы снизить риск пересылки, предупредите покупателя о метке. Например, добавьте в письмо фразу «Это ваша личная копия с номером заказа. Пожалуйста, не делитесь ею».</p>
+      <p data-i18n="salesProtection" data-en="Authors and publishers who sell books, guides or course materials as PDFs.">Для авторов и издателей, которые продают книги, гайды и курсы в PDF.</p>
     </section>
   </main>
 

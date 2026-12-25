@@ -1,0 +1,140 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+const origin = 'https://metkaid.com';
+const address = process.argv[2] === '--live' ? origin : 'http://localhost:4173';
+const paths = { en: '/', ru: '/ru/' };
+const locales = { en: 'en_US', ru: 'ru_RU' };
+
+async function checkMetadata(page, lang) {
+  const expected = origin + paths[lang];
+  const other = lang === 'ru' ? 'en' : 'ru';
+  const meta = await page.evaluate(() => {
+    function value(selector) {
+      const nodes = document.head.querySelectorAll(selector);
+      if (nodes.length !== 1) throw new Error('Expected one ' + selector);
+      return nodes[0].content || nodes[0].href || nodes[0].textContent;
+    }
+    const social = {};
+    for (const key of ['title', 'description', 'image', 'image:alt']) {
+      const og = value('meta[property="og:' + key + '"]');
+      if (og !== value('meta[name="twitter:' + key + '"]')) throw new Error('Card mismatch: ' + key);
+      social[key] = og;
+    }
+    return {
+      title: value('title'),
+      description: value('meta[name=description]'),
+      robots: value('meta[name=robots]'),
+      canonical: value('link[rel=canonical]'),
+      alternates: Object.fromEntries(['en', 'ru', 'x-default'].map(lang =>
+        [lang, value('link[rel=alternate][hreflang="' + lang + '"]')])),
+      url: value('meta[property="og:url"]'),
+      locale: value('meta[property="og:locale"]'),
+      other: value('meta[property="og:locale:alternate"]'),
+      card: value('meta[name="twitter:card"]'),
+      social,
+      schema: JSON.parse(value('script[type="application/ld+json"]')),
+    };
+  });
+  assert.equal(await page.getAttribute('html', 'lang'), lang);
+  assert.equal(await page.locator('h1').count(), 1);
+  assert.equal(await page.locator('h1').isVisible(), true);
+  assert.equal(await page.locator('#help h3').count(), 3);
+  assert.equal(await page.getAttribute('#language', 'hreflang'), other);
+  assert.equal(meta.canonical, expected);
+  assert.deepEqual(meta.alternates, { en: origin + '/', ru: origin + '/ru/', 'x-default': origin + '/' });
+  assert.doesNotMatch(meta.robots, /noindex|nofollow|none/i);
+  assert.equal(meta.url, expected);
+  assert.equal(meta.locale, locales[lang]);
+  assert.equal(meta.other, locales[other]);
+  assert.equal(meta.card, 'summary_large_image');
+  assert.equal(meta.social.image, origin + '/assets/img/share-' + lang + '.png');
+  assert.equal(meta.social['image:alt'], 'MetkaID — ' + await page.textContent('h1'));
+  assert.equal(meta.title, meta.social.title);
+  assert.equal(meta.description, meta.social.description);
+  assert.match(meta.title, lang === 'ru' ? /водяной знак/ : /Watermark/);
+  assert.match(meta.description, lang === 'ru' ? /заказ/ : /order/);
+  assert.equal(meta.schema['@context'], 'https://schema.org');
+  const graph = meta.schema['@graph'];
+  const site = graph.find(item => item['@type'] === 'WebSite');
+  const entry = graph.find(item => item['@type'] === 'WebPage');
+  assert.equal(site.name, 'MetkaID');
+  assert.equal(site.url, origin + '/');
+  assert.equal(entry.isPartOf['@id'], site['@id']);
+  assert.equal(entry.url, expected);
+  assert.equal(entry.name, meta.title);
+  assert.equal(entry.description, meta.description);
+  assert.equal(entry.image, meta.social.image);
+  assert.equal(entry.inLanguage, lang);
+  return meta;
+}
+
+async function checkPublicFiles(request) {
+  const robots = await request.get(address + '/robots.txt');
+  assert.equal(robots.status(), 200);
+  assert.match(robots.headers()['content-type'], /^text\/plain/);
+  assert.match(await robots.text(), /Sitemap: https:\/\/metkaid\.com\/sitemap\.xml/);
+  assert.doesNotMatch(await robots.text(), /^Disallow:\s*\/$/mi);
+  for (const [from, to] of [['/ru', '/ru/'], ['/index.html', '/'], ['/ru/index.html', '/ru/']]) {
+    const response = await request.get(address + from + '?ref=test', { maxRedirects: 0 });
+    assert.ok([301, 308].includes(response.status()), from);
+    assert.equal(new URL(response.headers().location, address).href, address + to + '?ref=test');
+  }
+  assert.equal((await request.get(address + '/missing-page')).status(), 404);
+}
+
+async function checkPages(browser) {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await checkPublicFiles(page.request);
+  const xml = await page.goto(address + '/sitemap.xml');
+  assert.equal(xml.status(), 200);
+  assert.match(xml.headers()['content-type'], /xml/);
+  const urls = await page.evaluate(text => {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    return [...doc.getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9', 'loc')].map(n => n.textContent);
+  }, await xml.text());
+  assert.deepEqual(urls.sort(), [origin + '/', origin + '/ru/']);
+  const snapshots = {};
+  for (const [lang, path] of Object.entries(paths)) {
+    const response = await page.goto(address + path);
+    assert.equal(response.status(), 200);
+    assert.doesNotMatch(response.headers()['x-robots-tag'] || '', /noindex|none/i);
+    assert.equal(page.url(), address + path);
+    const meta = snapshots[lang] = await checkMetadata(page, lang);
+    assert.equal(await page.getAttribute('#language', 'href'), lang === 'ru' ? '/' : '/ru/');
+    const image = await page.request.get(address + new URL(meta.social.image).pathname);
+    assert.equal(image.status(), 200);
+    assert.equal(image.headers()['content-type'], 'image/png');
+    const png = await image.body();
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  }
+  await page.close();
+
+  const active = await browser.newPage();
+  await active.goto(address + '/?ref=test#help');
+  await active.waitForSelector('html:not(.starting)', { state: 'attached' });
+  await active.fill('#mark', 'synthetic-order-42');
+  for (const lang of ['en', 'ru', 'en']) {
+    if (await active.getAttribute('html', 'lang') !== lang) await active.click('#language');
+    assert.deepEqual(await checkMetadata(active, lang), snapshots[lang]);
+    assert.equal(await active.inputValue('#mark'), 'synthetic-order-42');
+  }
+  await active.close();
+}
+
+async function run() {
+  const browser = await chromium.launch();
+  try {
+    await checkPages(browser);
+    console.log('Passed SEO checks for English and Russian at', address);
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

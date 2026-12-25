@@ -344,7 +344,7 @@ svg {
   min-block-size: calc(var(--section-gap) - var(--note-gap));
 }
 .workspace-tools:has(p:not([hidden])) { padding-block-end: 1rem; }
-.actions { gap: 1.5rem; margin-block-start: var(--form-gap); }
+.actions { gap: 1.5rem; margin-block-start: var(--form-gap); container-type: inline-size; }
 #clear {
   flex: none;
   min-inline-size: 2.75rem;
@@ -402,6 +402,7 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
 @media (max-width: 48rem) {
   :root { --beauty-h1-size: 2rem; --beauty-h2-size: 1.375rem; }
   .brand { gap: 13px; font-size: 1.25rem; }
+  .primary { padding-inline: 1.75rem; }
   body > footer { margin-block-start: 4rem; }
   .footer-controls { --size: 44px; gap: 2px; }
 }
@@ -418,9 +419,20 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   .actions { gap: 1rem; }
 }
 @media (max-width: 29rem) {
+  .actions { gap: .75rem; }
   #clear [data-i18n="clear"] { display: none; }
   #clear [aria-hidden] { display: inline; }
-  .primary { padding-inline: 1rem; }
+}
+/* Keep enough room for Clear even when a scrollbar takes up part of the row. */
+@container (max-width: 21.5rem) {
+  .primary { padding-inline: 1.5rem; }
+}
+@container (max-width: 20.75rem) {
+  .primary { padding-inline: 1.25rem; font-size: .9375rem; }
+  .primary svg, [aria-busy="true"] #action::before { display: none; }
+}
+@container (max-width: 18.75rem) {
+  .primary { padding-inline: clamp(.5rem, 50cqi - 7.875rem, 1.25rem); }
 }
 @media (max-width: 370px) {
   .beauty-nav-end { gap: .75rem; }
@@ -428,6 +440,4 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   #selection { gap: .25rem; }
   .paper { width: 2.75rem; }
   .modes svg { display: none; }
-  .primary { padding-inline: .75rem; font-size: .9375rem; }
-  .primary svg, [aria-busy="true"] #action::before { display: none; }
 }

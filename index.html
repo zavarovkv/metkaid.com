@@ -3,11 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="alternate" hreflang="en" href="/">
-  <link rel="alternate" hreflang="ru" href="/ru/">
-  <link rel="alternate" hreflang="x-default" href="/">
-  <title data-i18n="title">MetkaID — Invisible PDF marks</title>
-  <meta name="description" data-i18n="description" data-attr="content" content="Add an invisible order number to each PDF page or read the mark on a shared copy. Files stay on your device.">
+  <title data-i18n="title">Add or Check an Invisible PDF Watermark | MetkaID</title>
+  <meta name="description" data-i18n="description" data-attr="content" content="Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://metkaid.com/">
+  <link rel="alternate" hreflang="en" href="https://metkaid.com/">
+  <link rel="alternate" hreflang="ru" href="https://metkaid.com/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://metkaid.com/">
+  <meta property="og:site_name" content="MetkaID">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:url" content="https://metkaid.com/">
+  <meta property="og:title" content="Add or Check an Invisible PDF Watermark | MetkaID">
+  <meta property="og:description" content="Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.">
+  <meta property="og:image" content="https://metkaid.com/assets/img/share-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MetkaID — Invisible PDF watermark">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Add or Check an Invisible PDF Watermark | MetkaID">
+  <meta name="twitter:description" content="Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.">
+  <meta name="twitter:image" content="https://metkaid.com/assets/img/share-en.png">
+  <meta name="twitter:image:alt" content="MetkaID — Invisible PDF watermark">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://metkaid.com/#website",
+        "url": "https://metkaid.com/",
+        "name": "MetkaID",
+        "inLanguage": ["en", "ru"]
+      },
+      {
+        "@type": "WebPage",
+        "url": "https://metkaid.com/",
+        "name": "Add or Check an Invisible PDF Watermark | MetkaID",
+        "description": "Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.",
+        "image": "https://metkaid.com/assets/img/share-en.png",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "https://metkaid.com/#website" }
+      }
+    ]
+  }
+  </script>
   <link rel="icon" href="assets/img/mark.svg">
   <link rel="preload" href="assets/fonts/inter-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -55,7 +97,7 @@
 
   <main>
     <hgroup>
-      <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF marks</a></h1>
+      <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF watermark</a></h1>
       <p data-i18n="intro">If your PDF appears online, trace the copy back to the order.</p>
     </hgroup>
     <noscript data-i18n="noScript">Enable JavaScript to work with PDFs.</noscript>
@@ -69,7 +111,7 @@
     </div>
 
     <form id="document-form" novalidate>
-      <div class="upload" id="drop">
+      <div class="upload" id="drop" data-nosnippet>
         <div class="paper" aria-hidden="true">
           <svg viewBox="0 0 100 90">
             <g transform="rotate(-13 50 45)"><rect x="21" y="12" width="53" height="67" rx="6" class="back"/></g>
@@ -102,7 +144,7 @@
         </div>
       </div>
 
-      <div class="workspace">
+      <div class="workspace" data-nosnippet>
         <div id="editor">
           <div class="field">
             <div id="mark-row">
@@ -151,34 +193,34 @@
         </button>
       </div>
     </form>
-    <div class="workspace-tools">
+    <div class="workspace-tools" data-nosnippet>
       <p id="error" role="alert" tabindex="-1" hidden></p>
       <p id="storage-error" role="status" hidden></p>
     </div>
 
     <section id="help" aria-labelledby="help-title" tabindex="-1">
       <h2 id="help-title"><a class="heading-scroll" href="#help" data-i18n="help">How it works</a></h2>
-      <p id="privacy-note" data-i18n="privacy">Your PDF stays on your device. Your browser saves the file and the mark.</p>
+      <p id="privacy-note" data-i18n="privacy">Your browser saves the file and mark on your device.</p>
       <ol class="beauty-steps">
         <li>
           <span class="beauty-step-marker" aria-hidden="true">1</span>
           <div>
-            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle">Choose the PDF you sell</a></h3>
-            <p data-i18n="originalBody">Start with the same original for each buyer. MetkaID marks a separate copy.</p>
+            <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle">Choose your PDF</a></h3>
+            <p data-i18n="originalBody">MetkaID creates a buyer’s copy and leaves your original untouched.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">2</span>
           <div>
             <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle">Add the order number</a></h3>
-            <p data-i18n="createBody">Enter it in the “Mark” field and download the buyer’s copy. The number stays hidden on every page.</p>
+            <p data-i18n="createBody">Download the copy. The number stays hidden on every page.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
-            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle">Find the matching order</a></h3>
-            <p data-i18n="checkBody">Found your PDF online? Select “Check a PDF”, open the file and look up the mark in your order history.</p>
+            <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle">Check a copy</a></h3>
+            <p data-i18n="checkBody">Found your PDF online? Open it under “Check a PDF” to read the order number.</p>
           </div>
         </li>
       </ol>
@@ -186,8 +228,7 @@
 
     <section id="uses" aria-labelledby="uses-title">
       <h2 id="uses-title"><a class="heading-scroll" href="#uses" data-i18n="uses">Who it’s for</a></h2>
-      <p data-i18n="salesProtection">Authors and publishers who sell books, guides or course materials as PDFs and want to discourage sharing after a purchase.</p>
-      <p data-i18n="salesProtectionUse">Try adding a note to your delivery email. “This copy contains your order number. Please keep it for personal use.”</p>
+      <p data-i18n="salesProtection">Authors and publishers who sell books, guides or course materials as PDFs.</p>
     </section>
   </main>
 

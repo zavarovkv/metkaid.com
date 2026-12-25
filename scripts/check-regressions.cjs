@@ -115,8 +115,8 @@ async function checkLanguages(browser) {
   await page.fill('#mark', 'Заказ 42');
   await page.click('#language');
   assert.equal(page.url(), address + '?from=test#help');
-  assert.equal(await page.textContent('h1'), 'Invisible PDF marks');
-  assert.equal(await page.title(), 'MetkaID — Invisible PDF marks');
+  assert.equal(await page.textContent('h1'), 'Invisible PDF watermark');
+  assert.equal(await page.title(), 'Add or Check an Invisible PDF Watermark | MetkaID');
   await page.goBack();
   await page.waitForSelector('html[lang=ru]', { state: 'attached' });
   assert.equal(await page.inputValue('#mark'), 'Заказ 42');

@@ -80,10 +80,13 @@ async function checkActions(page) {
       inside: b.right <= actions.getBoundingClientRect().right + 1,
       height: a.height,
       target: Math.min(b.width, b.height),
+      available: actions.clientWidth,
+      padding: parseFloat(getComputedStyle(primary).paddingInlineStart),
     };
   });
   assert.ok(row.inside && row.gap >= 12 && Math.abs(row.offset) < 1, JSON.stringify(row));
   assert.ok(row.height <= 48 && row.target >= 44, JSON.stringify(row));
+  if (row.available >= 335) assert.ok(row.padding >= 24, JSON.stringify(row));
 }
 
 async function checkNavigation(page, width) {
@@ -376,6 +379,7 @@ async function run() {
     await check(browser, 1280, 'light');
     await check(browser, 769, 'dark');
     await check(browser, 768, 'light');
+    await check(browser, 390, 'light');
     await check(browser, 375, 'dark');
     await check(browser, 320, 'light');
     await checkStorageFailure(browser);

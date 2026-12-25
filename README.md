@@ -120,6 +120,7 @@ npm install --no-save --package-lock=false playwright@1.64.1
 npx playwright install chromium webkit firefox
 node scripts/check-browser.cjs
 node scripts/check-regressions.cjs
+node scripts/check-seo.cjs
 ```
 
 The English page [index.html](index.html) is the source template. After changing it
@@ -128,10 +129,42 @@ with Playwright and Chromium installed as above. Commit the generated [ru/index.
 so static hosts can serve the translated page directly.
 
 The first suite checks the interface in Chromium and verifies that the Russian page
-is up to date. The second covers navigation,
-concurrent tabs and stale downloads in all three engines, plus migration, direct file
-access and delayed startup in Chromium. [GitHub Actions](.github/workflows/check.yml)
-runs the unit tests and both suites on pushes and pull requests.
+is up to date. The second covers navigation, concurrent tabs and stale downloads in
+all three engines, plus migration, direct file access and delayed startup in Chromium.
+The third checks the public HTML with JavaScript disabled, then repeats the metadata
+checks while switching languages. [GitHub Actions](.github/workflows/check.yml)
+runs the unit tests and all three suites on pushes and pull requests.
+
+## Search and link previews
+
+The canonical addresses are `https://metkaid.com/` for English and
+`https://metkaid.com/ru/` for Russian. Each page links to both languages via
+`hreflang`. English is the default. The sitemap lists only these two addresses.
+The title, description, Open Graph, X cards and JSON-LD are present in the static
+HTML. Changing the language also updates them without including form or query data.
+
+When editing the English title or description, keep the corresponding social tags
+and WebPage JSON-LD in sync. Regenerate the Russian page as above. If the heading,
+intro, illustration or logo changes, run `node scripts/render-previews.cjs` to rebuild
+the [English](assets/img/share-en.png) and [Russian](assets/img/share-ru.png) cards.
+The generator loads the local pages with JavaScript disabled.
+
+### Publication checklist
+
+1. Configure HTTPS for the canonical host. Publish both HTML pages, `assets/`,
+   the runtime library with its licenses, [robots.txt](robots.txt) and
+   [sitemap.xml](sitemap.xml). Omit the local server and tests from the static site.
+   Mirror the security headers from [server.mjs](server.mjs).
+2. Redirect HTTP and `www` to the canonical host. Permanently redirect `/index.html`
+   to `/` and both `/ru` and `/ru/index.html` to `/ru/`, preserving the query.
+   Return HTTP 404 for unknown paths.
+3. Use `node scripts/check-seo.cjs --live` to check the published URLs and images.
+   Verify both URLs in Google Search Console and Yandex Webmaster, submit
+   `https://metkaid.com/sitemap.xml` and check which URLs are indexed.
+
+See the localization guides from [Google](https://developers.google.com/search/docs/specialty/international/localized-versions)
+and [Yandex](https://yandex.ru/support/webmaster/ru/yandex-indexing/locale-pages)
+and the [Open Graph protocol](https://ogp.me/).
 
 ## Styles
 

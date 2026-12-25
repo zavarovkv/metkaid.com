@@ -6,6 +6,9 @@ const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml; charset=utf-8',
+  '.png': 'image/png',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.woff2': 'font/woff2',
 };
@@ -23,12 +26,13 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
     return;
   }
-  if (path === '/ru') {
-    res.writeHead(308, { Location: '/ru/' + req.url.slice(path.length) }).end();
+  if (path === '/ru' || path === '/ru/index.html' || path === '/index.html') {
+    const target = path === '/index.html' ? '/' : '/ru/';
+    res.writeHead(308, { Location: target + req.url.slice(path.length) }).end();
     return;
   }
   const file = path.endsWith('/') ? path + 'index.html' : path;
-  const valid = /^\/(?:(?:ru\/)?index\.html|assets\/(?:css|js|img)\/[a-z-]+\.(?:css|js|svg)|assets\/fonts\/inter-(?:300|500|600)\.woff2|vendor\/pdf-lib\.min\.js)$/.test(file);
+  const valid = /^\/(?:(?:ru\/)?index\.html|robots\.txt|sitemap\.xml|assets\/(?:css|js|img)\/[a-z-]+\.(?:css|js|svg|png)|assets\/fonts\/inter-(?:300|500|600)\.woff2|vendor\/pdf-lib\.min\.js)$/.test(file);
   if (!valid) {
     res.writeHead(404).end();
     return;

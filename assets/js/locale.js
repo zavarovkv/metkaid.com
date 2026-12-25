@@ -62,8 +62,8 @@ const i18n = (() => {
     noScript: 'Включите JavaScript для работы с PDF.',
     onePDF: 'Один файл',
     scrollHeading: 'Прокрутить заголовок к верхнему краю',
-    title: 'MetkaID — невидимые метки для PDF',
-    description: 'Добавьте невидимую метку с номером заказа на каждую страницу PDF или прочитайте метку в готовой копии. Файлы остаются на вашем устройстве.',
+    title: 'Невидимый водяной знак в PDF — добавить или проверить | MetkaID',
+    description: 'Добавьте номер заказа на каждую страницу PDF. Если копия попадёт в сеть, прочитайте скрытую метку и найдите заказ. Файлы остаются на вашем устройстве.',
     menu: 'Меню',
     toggleMenu: 'Открыть или закрыть меню',
     contact: 'Контакты',
@@ -84,10 +84,9 @@ const i18n = (() => {
     download: 'Скачать ещё раз',
     clear: 'Очистить данные',
     clearShort: 'Очистить',
-    privacy: 'PDF остаётся на вашем устройстве. Браузер запоминает файл и метку.',
+    privacy: 'Файл и метка сохраняются в вашем браузере.',
     uses: 'Для кого',
-    salesProtection: 'Для авторов и издателей, которые продают книги, гайды и материалы курсов в PDF.',
-    salesProtectionUse: 'Чтобы снизить риск пересылки, предупредите покупателя о метке. Например, добавьте в письмо фразу «Это ваша личная копия с номером заказа. Пожалуйста, не делитесь ею».',
+    salesProtection: 'Для авторов и издателей, которые продают книги, гайды и курсы в PDF.',
     changed: 'В другой вкладке данные изменились. Показана последняя сохранённая версия.',
     recheck: 'Не удалось связать сохранённый результат с этим PDF. Обработайте документ заново.',
     showName: 'Показать полное имя файла',
@@ -96,12 +95,12 @@ const i18n = (() => {
     invisible: 'Добавьте в метку хотя бы один видимый символ.',
     storageError: 'Браузер не смог сохранить изменения. Скачайте копию перед закрытием страницы.',
     clearError: 'Не удалось очистить данные. Проверьте настройки браузера.',
-    originalTitle: 'Выберите PDF, который продаёте',
-    originalBody: 'Для каждого покупателя берите один и тот же оригинал. MetkaID поставит метку только на копии.',
+    originalTitle: 'Выберите PDF',
+    originalBody: 'MetkaID создаст копию для покупателя. Оригинал останется без изменений.',
     createTitle: 'Добавьте номер заказа',
-    createBody: 'Введите его в поле «Метка» и скачайте копию для покупателя. Номер сохранится на каждой странице. При чтении он незаметен.',
-    checkTitle: 'Найдите заказ по метке',
-    checkBody: 'Нашли свой PDF в сети? Откройте его во вкладке «Проверить PDF» и сверьте метку со списком заказов.',
+    createBody: 'Скачайте копию с меткой на каждой странице. При чтении метка незаметна.',
+    checkTitle: 'Проверьте копию',
+    checkBody: 'Нашли свой PDF в сети? Откройте его во вкладке «Проверить PDF», чтобы узнать номер заказа.',
     switchLanguage: 'Переключить на английский (EN)',
     switchDark: 'Включить тёмную тему',
     switchLight: 'Включить светлую тему',
@@ -163,6 +162,33 @@ const i18n = (() => {
     return message.replace(/\{(\w+)\}/g, (_, name) => values[name]);
   }
 
+  // Share the same metadata between static markup and in-page language changes.
+  // Never derive a public URL from the current query, file name or form data.
+  function localizeMetadata(doc) {
+    const lang = doc.documentElement.lang;
+    const url = doc.head.querySelector('[hreflang="' + lang + '"]').href;
+    const canonical = doc.head.querySelector('[rel=canonical]');
+    if (canonical.href === url) return;
+    const title = doc.title;
+    const description = doc.head.querySelector('meta[name=description]').content;
+    const image = new URL('/assets/img/share-' + lang + '.png', url).href;
+    const alt = 'MetkaID — ' + doc.querySelector('h1').textContent;
+    const meta = key => doc.head.querySelector('meta[property="og:' + key + '"]');
+    canonical.href = url;
+    meta('url').content = url;
+    meta('locale').content = lang === 'ru' ? 'ru_RU' : 'en_US';
+    meta('locale:alternate').content = lang === 'ru' ? 'en_US' : 'ru_RU';
+    for (const [key, value] of Object.entries({ title, description, image, 'image:alt': alt })) {
+      meta(key).content = value;
+      doc.head.querySelector('meta[name="twitter:' + key + '"]').content = value;
+    }
+    const schema = doc.head.querySelector('script[type="application/ld+json"]');
+    const data = JSON.parse(schema.textContent);
+    const page = data['@graph'].find(item => item['@type'] === 'WebPage');
+    Object.assign(page, { url, name: title, description, image, inLanguage: lang });
+    schema.textContent = JSON.stringify(data, null, 2).replaceAll('<', '\\u003c');
+  }
+
   function translatePage() {
     for (const link of document.querySelectorAll('.heading-scroll')) link.title = text('scrollHeading');
     for (const node of labels) {
@@ -170,6 +196,7 @@ const i18n = (() => {
       if (attr) node.setAttribute(attr, text(key));
       else node.textContent = text(key);
     }
+    localizeMetadata(document);
   }
 
   function resultDetail(result) {
@@ -184,5 +211,5 @@ const i18n = (() => {
     return messages.join(' ');
   }
 
-  return { text, translatePage, resultDetail };
+  return { text, translatePage, localizeMetadata, resultDetail };
 })();

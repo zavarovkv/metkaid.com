@@ -27,5 +27,6 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 --fail --silent --show-error --output /dev/null http://127.0.0.1:4173/
+          node scripts/check-seo.cjs
           node scripts/check-browser.cjs
           node scripts/check-regressions.cjs
