@@ -58,6 +58,7 @@
   window.metkaGoal = function (name) {
     if (optedOut()) return;
     if (!googleDisabled()) safely(() => window.gtag('event', name));
-    safely(() => window.ym(counterId, 'reachGoal', name));
+    // The blog counts new copies in GA4. Keep the two existing Metrika goals unchanged.
+    if (name !== 'pdf_mark_success') safely(() => window.ym(counterId, 'reachGoal', name));
   };
 })();

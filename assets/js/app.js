@@ -238,7 +238,10 @@
       renderResult();
       result.focus({ preventScroll: true });
       if (mode === 'inspect') window.metkaGoal?.('pdf_check_success');
-      else if (data.copy) await downloadCopy();
+      else if (data.copy) {
+        window.metkaGoal?.('pdf_mark_success');
+        await downloadCopy();
+      }
     } catch (reason) {
       if (current !== state) return;
       if (reason.message === 'changed') return restore('changed');

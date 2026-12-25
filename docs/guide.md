@@ -106,12 +106,14 @@ Session Replay is disabled.
 The application sends only the event name to each counter. It does not attach
 the mark, filename, document bytes or inspection result.
 
+- `pdf_mark_success` counts a newly created, verified PDF copy in GA4 once. The
+  blog uses this number. Downloading that same copy again does not increment it.
 - `marked_file_download_success` fires after an uncancelled download request for
   a verified copy, including an explicit repeat download. The browser does not
   expose whether the file was ultimately saved to disk.
 - `pdf_check_success` fires once per completed inspection with a result. This
   includes a PDF without a mark. Failed processing, input validation, rendering
-  a saved result and switching languages do not trigger either event.
+  a saved result and switching languages do not trigger these events.
 
 ## Code layout
 

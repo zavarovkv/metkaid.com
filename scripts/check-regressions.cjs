@@ -352,9 +352,10 @@ async function checkAnalytics(browser) {
       ym: window.ym.a.filter(item => item[1] === 'reachGoal').map(item => [...item]),
     }));
     assert.deepEqual(calls.ga, names.map(name => ['event', name]));
-    assert.deepEqual(calls.ym, names.map(name => [115678846, 'reachGoal', name]));
+    assert.deepEqual(calls.ym, names.filter(name => name !== created).map(name => [115678846, 'reachGoal', name]));
   }
 
+  const created = 'pdf_mark_success';
   const download = 'marked_file_download_success';
   const check = 'pdf_check_success';
   await page.goto(origin + '/ru/');
@@ -373,7 +374,7 @@ async function checkAnalytics(browser) {
   const buffer = await saveCopy(page, 'private-mark');
   await ready(page);
   await page.click('#language');
-  await goals(download);
+  await goals(created, download);
 
   await page.evaluate(() => {
     const click = HTMLAnchorElement.prototype.click;
@@ -384,20 +385,20 @@ async function checkAnalytics(browser) {
     };
   });
   await page.click('#download');
-  await goals(download);
+  await goals(created, download);
   await Promise.all([page.waitForEvent('download'), page.click('#download')]);
-  await goals(download, download);
+  await goals(created, download, download);
 
   await page.click('[data-mode=inspect]');
   await select(page, { ...pdf, buffer: Buffer.from('%PDF-1.7\nbroken\n%%EOF') });
   await page.click('#action');
   await page.waitForSelector('#error');
-  await goals(download, download);
+  await goals(created, download, download);
   await page.click('#remove');
   await select(page, { ...pdf, buffer });
   await page.click('#action');
   await page.waitForSelector('#result');
-  await goals(download, download, check);
+  await goals(created, download, download, check);
   await page.reload();
   await ready(page);
   await goals();
