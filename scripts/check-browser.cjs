@@ -55,7 +55,7 @@ async function checkCaptions(page) {
 }
 
 async function checkFormSpacing(page, width) {
-  const { gaps, line } = await page.evaluate(() => {
+  const { gaps, line, uploadHeight } = await page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
     return {
       gaps: [
@@ -64,9 +64,11 @@ async function checkFormSpacing(page, width) {
         box('#action').top - box('#mark-hint').bottom,
       ],
       line: getComputedStyle(document.getElementById('help')).borderTopWidth,
+      uploadHeight: box('#drop').height,
     };
   });
   assert.deepEqual(gaps.map(Math.round), Array(3).fill(width <= 640 ? 20 : 28));
+  assert.equal(uploadHeight, width <= 640 ? 132 : 152);
   assert.equal(line, '0px');
 }
 

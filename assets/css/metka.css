@@ -180,17 +180,25 @@ svg {
 #check-note { align-self: center; }
 #check-note p { margin: .25rem 0 0; color: var(--beauty-muted); }
 .upload {
+  --upload-yellow: #ffda26;
+  --beauty-surface: color-mix(in srgb, var(--upload-yellow) 30%, var(--beauty-background));
+  --beauty-control-border: #9c7910;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: .75rem;
-  min-block-size: 6.75rem;
+  min-block-size: 9.5rem;
   padding: .5rem .875rem;
   border: 1px dashed var(--beauty-control-border);
   border-radius: var(--beauty-radius);
   background: var(--beauty-surface);
   isolation: isolate;
+}
+[data-theme="dark"] .upload {
+  --beauty-surface: color-mix(in srgb, var(--upload-yellow) 12%, var(--beauty-background));
+  --beauty-control-border: #b89a3d;
+  --beauty-muted: #bbb9ae;
 }
 .upload.filled {
   border-color: transparent;
@@ -203,12 +211,12 @@ svg {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(var(--beauty-border) .8px, transparent 1px) center / 14px 14px;
+  background: radial-gradient(color-mix(in srgb, var(--beauty-control-border) 26%, transparent) .8px, transparent 1px) center / 14px 14px;
   mask-image: radial-gradient(ellipse at center, transparent 27%, black 97%);
 }
 .upload:not(.filled):is(:hover, :focus-within),
 .upload.over { border-color: var(--beauty-hover); }
-.upload.over { background: color-mix(in srgb, var(--beauty-hover) 10%, var(--beauty-background)); }
+.upload.over { background: color-mix(in srgb, var(--upload-yellow) 12%, var(--beauty-surface)); }
 .upload:has(input:focus-visible) { outline: 2px solid var(--beauty-link); outline-offset: 3px; }
 #file {
   position: absolute;
@@ -395,6 +403,7 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   hgroup { margin-block-end: 1rem; }
   hgroup p { font-size: 1rem; }
   .modes button { font-size: .9rem; gap: .3rem; }
+  .upload { min-block-size: 8.25rem; }
   #mark-hint { min-block-size: 2lh; }
   #empty p span { display: block; }
   #mark-result { gap: .5rem; }
