@@ -8,7 +8,7 @@
 
 **Invisible PDF watermarks for authors and publishers.**
 
-Mark each buyer’s copy with an order number. If the PDF turns up online, read the mark to find the order. Files stay on your device.
+If a PDF turns up online, a hidden mark can help you trace the copy back to its recipient. [MetkaID](https://metkaid.com/) stores the mark in two places on every page, so it can still read the code if only one record survives. Files stay on your device.
 
 **[Quick start](#quick-start)** · **[How it works](#how-it-works)** · **[Technical guide](docs/guide.md)**
 
@@ -26,10 +26,10 @@ Open [MetkaID in your browser](http://localhost:4173/).
 
 ## How it works
 
-1. Choose an original PDF up to 100 MiB. Enter an order number such as `A-42`.
-2. Select **Download marked PDF**. MetkaID marks every page of the copy and leaves the original unchanged.
-3. Open the copy under **Check a PDF** and select **Check mark** to read `A-42`.
+1. Choose an original PDF up to 100 MiB. Enter a unique code for this copy.
+2. Select **Download marked PDF** and send the copy to the recipient. Keep a separate record of who received each code.
+3. To identify a copy, open it under **Check a PDF**, select **Check mark** and look up the code in your records.
 
-Anyone with the PDF can read the mark. It cannot prove who shared the file.
+Anyone with the PDF can read the mark. Keep personal information out of the code. A match cannot prove who shared the file.
 
 [PDF format](docs/guide.md#pdf-records) · [Browser storage](docs/guide.md#browser-storage) · [Tests](docs/guide.md#tests) · [Updating Beauty.css](docs/guide.md#styles)

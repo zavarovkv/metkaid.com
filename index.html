@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="title">Add or Check an Invisible PDF Watermark | MetkaID</title>
-  <meta name="description" data-i18n="description" data-attr="content" content="Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.">
+  <meta name="description" data-i18n="description" data-attr="content" content="Add an invisible watermark to every PDF page. If a copy appears online, trace it back to its recipient. Files stay on your device.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://metkaid.com/">
   <link rel="alternate" hreflang="en" href="https://metkaid.com/">
@@ -16,7 +16,7 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:url" content="https://metkaid.com/">
   <meta property="og:title" content="Add or Check an Invisible PDF Watermark | MetkaID">
-  <meta property="og:description" content="Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.">
+  <meta property="og:description" content="Add an invisible watermark to every PDF page. If a copy appears online, trace it back to its recipient. Files stay on your device.">
   <meta property="og:image" content="https://metkaid.com/assets/img/share-en.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="MetkaID — Invisible PDF watermark">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Add or Check an Invisible PDF Watermark | MetkaID">
-  <meta name="twitter:description" content="Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.">
+  <meta name="twitter:description" content="Add an invisible watermark to every PDF page. If a copy appears online, trace it back to its recipient. Files stay on your device.">
   <meta name="twitter:image" content="https://metkaid.com/assets/img/share-en.png">
   <meta name="twitter:image:alt" content="MetkaID — Invisible PDF watermark">
   <script type="application/ld+json">
@@ -42,7 +42,7 @@
         "@type": "WebPage",
         "url": "https://metkaid.com/",
         "name": "Add or Check an Invisible PDF Watermark | MetkaID",
-        "description": "Mark every PDF page with a buyer’s order number. Read the invisible watermark to trace a shared copy back to the order. Files stay on your device.",
+        "description": "Add an invisible watermark to every PDF page. If a copy appears online, trace it back to its recipient. Files stay on your device.",
         "image": "https://metkaid.com/assets/img/share-en.png",
         "inLanguage": "en",
         "isPartOf": { "@id": "https://metkaid.com/#website" }
@@ -98,7 +98,7 @@
   <main>
     <hgroup>
       <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF watermark</a></h1>
-      <p data-i18n="intro">For authors and publishers selling books, guides or courses. Trace a shared PDF back to the order.</p>
+      <p data-i18n="intro">A hidden mark helps you trace a leaked PDF back to its recipient.</p>
     </hgroup>
     <noscript data-i18n="noScript">Enable JavaScript to work with PDFs.</noscript>
     <div class="modes" role="group" aria-label="PDF action" data-i18n="modes" data-attr="aria-label">
@@ -151,12 +151,13 @@
               <small id="mark-count" hidden></small>
               <label for="mark" data-i18n="mark">Mark</label>
               <input id="mark" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off"
-                spellcheck="false" placeholder="Order number, email or name"
+                spellcheck="false" placeholder="Unique code for this copy" aria-describedby="mark-hint"
                 data-i18n="placeholder" data-attr="placeholder">
+              <p id="mark-hint" data-i18n="markHint">Anyone with the PDF can read the mark. Use a code without personal information.</p>
             </div>
             <div id="check-note" hidden>
               <strong data-i18n="inspectTitle">What we check</strong>
-              <p data-i18n="inspectBody">We check each page for MetkaID marks and compare recorded page numbers.</p>
+              <p data-i18n="inspectBody">We compare the marks across pages and check whether any pages are missing or out of order.</p>
             </div>
           </div>
         </div>
@@ -206,21 +207,21 @@
           <span class="beauty-step-marker" aria-hidden="true">1</span>
           <div>
             <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle">Choose your PDF</a></h3>
-            <p data-i18n="originalBody">MetkaID creates a buyer’s copy and leaves your original untouched.</p>
+            <p data-i18n="originalBody">MetkaID hides the mark in two places on every page of the copy to make it harder to remove. Your original stays unchanged.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">2</span>
           <div>
-            <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle">Add the order number</a></h3>
-            <p data-i18n="createBody">Download the copy. The number stays hidden on every page.</p>
+            <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle">Download the marked copy</a></h3>
+            <p data-i18n="createBody">Use a unique code for each recipient. Keep a separate record of which copy you sent to whom.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
             <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle">Check a copy</a></h3>
-            <p data-i18n="checkBody">Found your PDF online? Open it under “Check a PDF” to read the order number.</p>
+            <p data-i18n="checkBody">Open the file under “Check a PDF” and look up the code in your records. The mark can’t prove who shared the file.</p>
           </div>
         </li>
       </ol>

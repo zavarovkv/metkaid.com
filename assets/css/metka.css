@@ -70,7 +70,7 @@ main {
 hgroup { margin-block-end: 1.5rem; }
 hgroup h1, #help h3 { text-wrap: balance; }
 hgroup p { font-size: 1.125rem; margin-block-start: .75rem; }
-#help p, #check-note p, #detail, #error { text-wrap: pretty; }
+hgroup p, #help p, #mark-hint, #check-note p, #detail, #error { text-wrap: pretty; }
 /* Hugo Mini's heading links keep the surrounding typography. */
 #help, main :is(h1, h2, h3):has(> .heading-scroll) {
   scroll-margin-block-start: 1.5rem;
@@ -174,7 +174,7 @@ svg {
 .workspace > *, .field > * { grid-area: 1 / 1; min-inline-size: 0; }
 .workspace { margin-block-start: var(--form-gap); }
 #check-note { align-self: center; }
-#check-note p { margin: var(--note-gap) 0 0; color: var(--beauty-muted); font-size: .875rem; line-height: var(--beauty-line-height); }
+#mark-hint, #check-note p { margin: var(--note-gap) 0 0; color: var(--beauty-muted); font-size: .875rem; line-height: var(--beauty-line-height); }
 .upload {
   --upload-yellow: #ffda26;
   --beauty-surface: color-mix(in srgb, var(--upload-yellow) 16%, var(--beauty-background));

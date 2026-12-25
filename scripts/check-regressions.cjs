@@ -263,7 +263,7 @@ async function checkForm(browser) {
     await page.click('#action');
     assert.equal(await page.inputValue('#mark'), value);
     assert.equal(await page.textContent('#mark-count'), '255 / 254');
-    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'error');
+    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint error');
     assert.equal(await page.isVisible('#result'), false);
   }
   await page.fill('#mark', '\u200b');
@@ -272,7 +272,7 @@ async function checkForm(browser) {
 
   const text = 'reader+42@example.org';
   const original = await saveCopy(page, text);
-  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), null);
+  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
   const box = await page.locator('#download').boundingBox();
   await page.click('#copy');
   assert.equal(await page.evaluate(() => window.copiedText), text);
@@ -306,12 +306,13 @@ async function checkForm(browser) {
   assert.equal(await page.isVisible('#help'), false);
   assert.equal(await page.isVisible('#empty'), false);
   const heading = await page.locator('h1').boundingBox();
+  const intro = await page.textContent('hgroup p');
   release();
   await ready(page);
   assert.deepEqual(await page.locator('h1').boundingBox(), heading);
   assert.equal(await page.isVisible('#help'), true);
   assert.equal(await page.locator('#startup').count(), 0);
-  assert.match(await page.textContent('hgroup p'), /авторов и издателей/);
+  assert.equal(await page.textContent('hgroup p'), intro);
   assert.equal(await page.textContent('#mark-text'), text);
   await page.unroute('**/assets/js/app.js');
   await page.click('#remove');

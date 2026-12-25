@@ -52,10 +52,8 @@
     renderMessages();
     for (const control of [input, mark]) {
       const invalid = code && field === control;
-      const descriptions = control === input ? ['hint'] : [];
-      if (invalid) descriptions.push('error');
-      if (descriptions.length) control.setAttribute('aria-describedby', descriptions.join(' '));
-      else control.removeAttribute('aria-describedby');
+      const hint = control === input ? 'hint' : 'mark-hint';
+      control.setAttribute('aria-describedby', invalid ? hint + ' error' : hint);
       if (invalid) control.setAttribute('aria-invalid', 'true');
       else control.removeAttribute('aria-invalid');
     }

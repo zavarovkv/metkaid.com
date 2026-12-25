@@ -64,19 +64,23 @@ async function checkFormSpacing(page, width) {
   assert.equal(intro.letterSpacing, 'normal');
   assert.equal(intro.width, await page.locator('#document-form').evaluate(node => node.clientWidth));
   assert.ok(intro.fits);
-  const { gaps, line, uploadHeight } = await page.evaluate(() => {
+  assert.equal(await page.isVisible('#mark-hint'), true);
+  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
+  const { gaps, hintGap, line, uploadHeight } = await page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
     return {
       gaps: [
         box('#drop').top - box('.modes').bottom,
         box('#mark-row').top - box('#drop').bottom,
-        box('#action').top - box('#mark').bottom,
+        box('#action').top - box('#mark-hint').bottom,
       ],
+      hintGap: box('#mark-hint').top - box('#mark').bottom,
       line: getComputedStyle(document.getElementById('help')).borderTopWidth,
       uploadHeight: box('#drop').height,
     };
   });
   assert.deepEqual(gaps.map(Math.round), Array(3).fill(width <= 640 ? 20 : 28));
+  assert.equal(hintGap, 8);
   assert.equal(uploadHeight, width <= 640 ? 132 : 152);
   assert.equal(line, '0px');
 }
@@ -278,6 +282,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.locator('#selection :is(button, label, a):visible').count(), 1);
   assert.deepEqual(await positions(page), selected);
   await page.click('[data-mode=inspect]');
+  assert.equal(await page.isVisible('#mark-hint'), false);
   assert.deepEqual(await positions(page), empty);
   await page.click('[data-mode=mark]');
   await page.locator('#action').press('Enter');

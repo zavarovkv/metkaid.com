@@ -42,7 +42,8 @@ async function checkMetadata(page, lang) {
   assert.equal(await page.getAttribute('html', 'lang'), lang);
   assert.equal(await page.locator('h1').count(), 1);
   assert.equal(await page.locator('h1').isVisible(), true);
-  assert.match(await page.textContent('hgroup p'), lang === 'ru' ? /авторов и издателей/ : /authors and publishers/);
+  assert.match(await page.textContent('hgroup p'), lang === 'ru' ? /скрытая метка/i : /hidden mark/i);
+  assert.match(await page.textContent('#mark-hint'), lang === 'ru' ? /личные данные/ : /personal information/);
   assert.equal(await page.locator('#help h3').count(), 3);
   assert.equal(await page.getAttribute('#language', 'hreflang'), other);
   assert.equal(meta.canonical, expected);
@@ -57,7 +58,7 @@ async function checkMetadata(page, lang) {
   assert.equal(meta.title, meta.social.title);
   assert.equal(meta.description, meta.social.description);
   assert.match(meta.title, lang === 'ru' ? /водяной знак/ : /Watermark/);
-  assert.match(meta.description, lang === 'ru' ? /заказ/ : /order/);
+  assert.match(meta.description, lang === 'ru' ? /метк[ау].*копи/i : /watermark.*recipient/i);
   assert.equal(meta.schema['@context'], 'https://schema.org');
   const graph = meta.schema['@graph'];
   const site = graph.find(item => item['@type'] === 'WebSite');
@@ -134,11 +135,11 @@ async function checkPages(browser) {
   const active = await browser.newPage();
   await active.goto(address + '/?ref=test#help');
   await active.waitForSelector('html:not(.starting)', { state: 'attached' });
-  await active.fill('#mark', 'synthetic-order-42');
+  await active.fill('#mark', 'synthetic-copy-42');
   for (const lang of ['en', 'ru', 'en']) {
     if (await active.getAttribute('html', 'lang') !== lang) await active.click('#language');
     assert.deepEqual(await checkMetadata(active, lang), snapshots[lang]);
-    assert.equal(await active.inputValue('#mark'), 'synthetic-order-42');
+    assert.equal(await active.inputValue('#mark'), 'synthetic-copy-42');
   }
   await active.close();
 }
