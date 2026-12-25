@@ -348,9 +348,8 @@
     preferences.init(translate);
     i18n.translatePage();
     await restore();
-    await document.fonts.ready;
     preferences.ready();
   }
 
-  start();
+  start().catch(preferences.failed);
 })();

@@ -288,6 +288,8 @@ async function checkForm(browser) {
   assert.deepEqual(await page.evaluate(() => window.reads), ['state', 'copy']);
 
   await page.click('#language');
+  // Measure the visible heading without restoring the footer's scroll offset.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   let release;
   const wait = new Promise(resolve => { release = resolve; });
   await page.route('**/assets/js/app.js', async route => {
@@ -295,11 +297,19 @@ async function checkForm(browser) {
     await route.continue();
   });
   await page.reload({ waitUntil: 'commit' });
-  await page.waitForSelector('#startup');
-  assert.equal(await page.textContent('#startup'), 'Восстанавливаем данные…');
+  await page.waitForSelector('html.starting h1');
+  // Keep the application script pending past the former 250 ms loading message.
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('#startup').count(), 0);
+  assert.equal(await page.isVisible('.brand'), true);
+  assert.equal(await page.isVisible('hgroup p'), true);
+  assert.equal(await page.isVisible('#help'), false);
   assert.equal(await page.isVisible('#empty'), false);
+  const heading = await page.locator('h1').boundingBox();
   release();
   await ready(page);
+  assert.deepEqual(await page.locator('h1').boundingBox(), heading);
+  assert.equal(await page.isVisible('#help'), true);
   assert.equal(await page.locator('#startup').count(), 0);
   assert.match(await page.textContent('hgroup p'), /авторов и издателей/);
   assert.equal(await page.textContent('#mark-text'), text);
@@ -314,6 +324,24 @@ async function checkForm(browser) {
   assert.equal(await page.textContent('#error'), message);
   assert.equal(await page.isVisible('.file-check'), false);
   await context.close();
+}
+
+async function checkStartupFailure(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(6000);
+  for (const [path, retry] of [['', 'Loading failed. Try again'], ['ru/', 'Не удалось загрузить страницу. Повторить']]) {
+    await page.route('**/assets/js/app.js', route => route.abort(), { times: 1 });
+    await page.goto(address + path);
+    await page.waitForSelector('#startup');
+    assert.equal(await page.textContent('#startup'), retry);
+    assert.equal(await page.isVisible('#document-form'), false);
+    await page.click('#startup');
+    await ready(page);
+    assert.equal(page.url(), address + path);
+    assert.equal(await page.isVisible('#empty'), true);
+    assert.equal(await page.locator('#startup').count(), 0);
+  }
+  await page.close();
 }
 
 async function checkUpgrade(browser) {
@@ -352,6 +380,7 @@ async function run() {
       if (engine === chromium) {
         await checkLocalFile(browser);
         await checkForm(browser);
+        await checkStartupFailure(browser);
         await checkUpgrade(browser);
       }
       console.log('Passed regressions', engine.name());

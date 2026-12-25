@@ -7,34 +7,28 @@ const preferences = (() => {
   const site = new URL('../../', document.currentScript.src);
   const paths = { en: site.pathname, ru: new URL('ru/', site).pathname };
   const pageLanguage = () => location.pathname.startsWith(paths.ru) ? 'ru' : 'en';
-  // Avoid briefly displaying the English form before restoring a saved result.
+  // Keep the empty form out of view until we know whether a PDF is saved.
   root.classList.add('starting');
-  function showStartup(failed) {
-    if (!document.body || !root.classList.contains('starting')) return;
-    const ru = root.lang === 'ru';
-    const status = document.createElement(failed ? 'a' : 'div');
-    status.id = 'startup';
-    if (failed) {
-      status.href = './';
-      status.textContent = ru ? 'Не удалось загрузить страницу. Повторить' : 'Loading failed. Try again';
-    } else {
-      status.setAttribute('role', 'status');
-      status.textContent = ru ? 'Восстанавливаем данные…' : 'Restoring your workspace…';
-    }
-    document.getElementById('startup')?.remove();
-    document.body.prepend(status);
+
+  function failed() {
+    if (document.getElementById('startup')) return;
+    const retry = document.createElement('a');
+    retry.id = 'startup';
+    retry.href = './';
+    retry.textContent = root.lang === 'ru' ? 'Не удалось загрузить страницу. Повторить' : 'Loading failed. Try again';
+    document.querySelector('.modes')?.before(retry);
   }
-  const timer = setTimeout(() => showStartup(false), 250);
+
+  function onError(event) {
+    if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) failed();
+  }
+  window.addEventListener('error', onError, true);
+
   function ready() {
-    clearTimeout(timer);
+    window.removeEventListener('error', onError, true);
     document.getElementById('startup')?.remove();
     root.classList.remove('starting');
   }
-  window.addEventListener('error', event => {
-    if (!(event.target instanceof HTMLScriptElement || event instanceof ErrorEvent)) return;
-    clearTimeout(timer);
-    showStartup(true);
-  }, true);
   const system = matchMedia('(prefers-color-scheme: dark)');
 
   function read(name) {
@@ -112,5 +106,5 @@ const preferences = (() => {
     render();
   }
 
-  return { init, ready };
+  return { init, ready, failed };
 })();
