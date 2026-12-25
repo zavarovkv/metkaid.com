@@ -363,7 +363,7 @@ async function checkStorageFailure(browser) {
   await page.setInputFiles('#file', await fixture());
   await page.fill('#mark', 'Заказ № 77');
   await page.click('#language');
-  assert.equal(page.url(), address + 'ru/');
+  await page.waitForURL(address + 'ru/');
   assert.equal(await page.inputValue('#mark'), 'Заказ № 77');
   await download(page, '#action');
   assert.equal(await page.textContent('#mark-text'), 'Заказ № 77');

@@ -46,29 +46,30 @@ async function checkHeadings(browser) {
   const title = page.locator('h1 .heading-scroll');
   const help = page.locator('#help-title .heading-scroll');
   await title.click();
-  assert.equal(page.url(), address + '#pdf-marks');
+  await page.waitForURL(address + '#pdf-marks');
   assert.ok(Math.abs((await page.locator('h1').boundingBox()).y - 24) <= 1);
   const count = await page.evaluate(() => history.length);
   await title.press('Space');
   assert.equal(await page.evaluate(() => history.length), count);
   await help.press('Enter');
-  assert.equal(page.url(), address + '#help');
+  await page.waitForURL(address + '#help');
   assert.ok(Math.abs((await page.locator('#help-title').boundingBox()).y - 24) <= 1);
   for (const id of ['original', 'create', 'check', 'uses']) {
     await page.keyboard.press('Alt+ArrowDown');
-    assert.equal(page.url(), address + '#' + id);
+    await page.waitForURL(address + '#' + id);
     assert.equal(await page.evaluate(() => document.activeElement.hash), '#' + id);
   }
   await page.keyboard.press('Alt+ArrowUp');
-  assert.equal(page.url(), address + '#check');
+  await page.waitForURL(address + '#check');
   await page.click('#language');
+  await page.waitForURL(address + 'ru/#check');
   assert.equal(await help.innerText(), 'Как это работает');
   assert.equal(await help.getAttribute('href'), '#help');
   await page.fill('#mark', 'private@example.org');
   await page.keyboard.press('Alt+ArrowDown');
-  assert.equal(page.url(), address + 'ru/#check');
+  assert.equal(await page.evaluate(() => location.href), address + 'ru/#check');
   await page.click('#uses-title .heading-scroll');
-  assert.equal(page.url(), address + 'ru/#uses');
+  await page.waitForURL(address + 'ru/#uses');
   await page.reload();
   await ready(page);
   assert.equal(await page.inputValue('#mark'), 'private@example.org');
@@ -114,7 +115,7 @@ async function checkLanguages(browser) {
   await select(page, await fixture(1));
   await page.fill('#mark', 'Заказ 42');
   await page.click('#language');
-  assert.equal(page.url(), address + '?from=test#help');
+  await page.waitForURL(address + '?from=test#help');
   assert.equal(await page.textContent('h1'), 'Invisible PDF watermark');
   assert.equal(await page.title(), 'Add or Check an Invisible PDF Watermark | MetkaID');
   await page.goBack();
@@ -128,7 +129,7 @@ async function checkLanguages(browser) {
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   await page.click('#language');
-  assert.equal(page.url(), address + 'ru/?from=test#help');
+  await page.waitForURL(address + 'ru/?from=test#help');
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
   assert.deepEqual(readFileSync(await file.path()), bytes);
   assert.deepEqual(errors, []);
