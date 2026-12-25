@@ -167,6 +167,7 @@ svg {
 .menu-open .contact-address { display: block; color: var(--beauty-muted); font-size: 1rem; margin-block-start: .25rem; }
 #main-navigation .footer-controls { align-self: flex-end; margin-block-start: auto; padding-block-start: 1rem; }
 .modes {
+  container-type: inline-size;
   display: flex;
   gap: 1.75rem;
   margin-block-end: var(--form-gap);
@@ -420,11 +421,12 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   #clear [data-i18n="clear"] { display: none; }
   #clear [aria-hidden] { display: inline; }
 }
-/* Keep enough room for Clear even when a scrollbar takes up part of the row. */
+/* Use the space left after the scrollbar for both control rows. */
 @container (max-width: 21.5rem) {
   .primary { padding-inline: 1.5rem; }
 }
 @container (max-width: 20.75rem) {
+  .modes svg { display: none; }
   .primary { padding-inline: 1.25rem; font-size: .9375rem; }
   .primary svg, [aria-busy="true"] #action::before { display: none; }
 }
@@ -437,5 +439,4 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   #selection { gap: .25rem; }
   .upload .paper { width: 2.75rem; }
   .modes { font-size: .9375rem; }
-  .modes svg { display: none; }
 }

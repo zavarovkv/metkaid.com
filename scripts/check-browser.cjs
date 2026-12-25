@@ -96,6 +96,8 @@ async function checkFormSpacing(page, width) {
       buttons.map(button => button.getBoundingClientRect().toJSON()));
     assert.equal(first.left, (await page.locator('#drop').boundingBox()).x);
     assert.equal(second.left - first.right, 16);
+    const row = await page.locator('.modes').boundingBox();
+    assert.ok(second.right <= row.x + row.width + 1);
   }
   assert.equal(await page.isVisible('#mark-hint'), true);
   assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
