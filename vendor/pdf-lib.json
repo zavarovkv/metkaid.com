@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/Hopding/pdf-lib",
+  "version": "1.17.1",
+  "file": "vendor/pdf-lib.min.js",
+  "sha256": "af97177e65bd7dfc81fda6212cec1a970e6ee6ad00adb20a208cb0c44963313f",
+  "notices": "vendor/pdf-lib.LICENSE",
+  "dependencies": {
+    "@pdf-lib/standard-fonts": "1.0.0",
+    "@pdf-lib/upng": "1.0.1",
+    "pako": "1.0.11",
+    "tslib": "1.14.1"
+  },
+  "build": {
+    "esbuild": "0.21.5",
+    "entry": "pdf-entry.js",
+    "source": "export {PDFDocument, PDFArray, PDFDict, PDFName, PDFString, PDFHexString, PDFRawStream, decodePDFRawStream, EncryptedPDFError} from 'pdf-lib';\n",
+    "instructions": "In a clean directory, install the exact versions below, write source to the entry file, and run command.",
+    "install": "npm install --no-save --no-audit --no-fund pdf-lib@1.17.1 @pdf-lib/standard-fonts@1.0.0 @pdf-lib/upng@1.0.1 pako@1.0.11 tslib@1.14.1 esbuild@0.21.5",
+    "command": "./node_modules/.bin/esbuild pdf-entry.js --bundle --platform=browser --target=es2020 --format=iife --global-name=PDFLib --minify --legal-comments=inline --outfile=vendor/pdf-lib.min.js --banner:js='function loadPDFLibrary() {' --footer:js='return PDFLib; } var PDFLib = typeof document === \"undefined\" ? loadPDFLibrary() : undefined;'"
+  }
+}

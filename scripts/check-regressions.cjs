@@ -1,0 +1,320 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { compileFunction } = require('node:vm');
+const { chromium, webkit, firefox } = require('playwright');
+
+const address = 'http://localhost:4173/';
+const script = readFileSync(join(__dirname, '../vendor/pdf-lib.min.js'), 'utf8');
+const { PDFDocument } = compileFunction(script + '\nreturn PDFLib')();
+
+async function fixture(pages) {
+  const pdf = await PDFDocument.create();
+  for (let i = 0; i < pages; i++) pdf.addPage().drawText('Page ' + (i + 1));
+  return { name: 'same.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) };
+}
+
+async function ready(page) {
+  await page.waitForSelector('html:not(.starting) form[aria-busy=false]', { state: 'attached' });
+}
+
+async function open(context) {
+  const page = await context.newPage();
+  await page.goto(address);
+  await ready(page);
+  return page;
+}
+
+async function saveCopy(page, text) {
+  await page.fill('#mark', text);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#action')]);
+  return readFileSync(await file.path());
+}
+
+async function select(page, file) {
+  await page.setInputFiles('#file', file);
+  await ready(page);
+}
+
+async function checkHeadings(browser) {
+  const context = await browser.newContext({ viewport: { width: 375, height: 640 }, reducedMotion: 'reduce' });
+  context.setDefaultTimeout(5000);
+  const page = await open(context);
+  const title = page.locator('h1 .heading-scroll');
+  const help = page.locator('#help-title .heading-scroll');
+  await title.click();
+  assert.equal(page.url(), address + '#pdf-marks');
+  assert.ok(Math.abs((await page.locator('h1').boundingBox()).y - 24) <= 1);
+  const count = await page.evaluate(() => history.length);
+  await title.press('Space');
+  assert.equal(await page.evaluate(() => history.length), count);
+  await help.press('Enter');
+  assert.equal(page.url(), address + '#help');
+  assert.ok(Math.abs((await page.locator('#help-title').boundingBox()).y - 24) <= 1);
+  for (const id of ['original', 'create', 'check', 'uses']) {
+    await page.keyboard.press('Alt+ArrowDown');
+    assert.equal(page.url(), address + '#' + id);
+    assert.equal(await page.evaluate(() => document.activeElement.hash), '#' + id);
+  }
+  await page.keyboard.press('Alt+ArrowUp');
+  assert.equal(page.url(), address + '#check');
+  await page.click('#language');
+  assert.equal(await help.innerText(), 'Как это работает');
+  assert.equal(await help.getAttribute('href'), '#help');
+  await page.fill('#mark', 'private@example.org');
+  await page.keyboard.press('Alt+ArrowDown');
+  assert.equal(page.url(), address + '#check');
+  await page.click('#uses-title .heading-scroll');
+  assert.equal(page.url(), address + '#uses');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.inputValue('#mark'), 'private@example.org');
+  assert.ok(await page.locator('#uses-title').evaluate(heading => heading.getBoundingClientRect().top < innerHeight));
+  await context.close();
+}
+
+async function checkLocalFile(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(6000);
+  const workers = [];
+  page.on('worker', worker => workers.push(worker.url()));
+  await page.goto(pathToFileURL(join(__dirname, '../index.html')).href);
+  await ready(page);
+  const input = await fixture(1);
+  await select(page, input);
+  const buffer = await saveCopy(page, 'order-42');
+  await page.click('[data-mode=inspect]');
+  await select(page, { ...input, buffer });
+  await page.click('#action');
+  await page.waitForSelector('#result');
+  assert.equal(await page.textContent('#mark-text'), 'order-42');
+  assert.equal(workers.length, 2);
+  for (const url of workers) assert.match(url, /^blob:/);
+  await page.close();
+}
+
+async function checkPageChanges(browser) {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 } });
+  context.setDefaultTimeout(8000);
+  const page = await open(context);
+  const input = await fixture(3);
+  await select(page, input);
+  const copy = await PDFDocument.load(await saveCopy(page, 'order-42'));
+  const subset = await PDFDocument.create();
+  for (const index of [2, 0]) {
+    const embedded = await subset.embedPage(copy.getPage(index));
+    subset.addPage().drawPage(embedded);
+  }
+  const changed = { ...input, buffer: Buffer.from(await subset.save()) };
+  await page.click('[data-mode=inspect]');
+  await select(page, changed);
+  await page.click('#action');
+  await page.waitForSelector('#result');
+  assert.equal(await page.textContent('#mark-text'), 'order-42');
+  assert.match(await page.textContent('#detail'), /2 of 3.*out of order/);
+  await page.click('#language');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.textContent('#mark-text'), 'order-42');
+  assert.match(await page.textContent('#detail'), /2 из 3.*Порядок страниц изменён/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await page.click('[data-mode=mark]');
+  await page.click('#remove');
+  await select(page, changed);
+  await page.fill('#mark', 'order-99');
+  await page.click('#action');
+  await page.waitForSelector('#error');
+  assert.match(await page.textContent('#error'), /уже есть метка/);
+  assert.equal(await page.isVisible('#download'), false);
+  await context.close();
+}
+
+async function checkTabs(browser) {
+  const context = await browser.newContext();
+  context.setDefaultTimeout(8000);
+  const first = await open(context);
+  const second = await open(context);
+  const a = await fixture(1);
+  const b = await fixture(2);
+  await select(first, a);
+  const bytes = await saveCopy(first, 'alpha');
+  await select(second, b);
+  await second.reload();
+  await ready(second);
+  assert.equal(await second.textContent('#filename'), b.name);
+  assert.equal(await second.isVisible('#result'), false);
+  assert.equal(await second.isVisible('#download'), false);
+  const next = await saveCopy(second, 'beta');
+  assert.equal((await PDFDocument.load(next)).getPageCount(), 2);
+
+  // The stale tab cannot overwrite the more recent result.
+  await first.click('#remove');
+  await first.waitForSelector('#storage-error');
+  assert.equal(await first.textContent('#mark-text'), 'beta');
+  await second.click('#clear');
+  await first.waitForSelector('#empty');
+  assert.equal(await first.isVisible('#download'), false);
+  assert.equal(await first.textContent('#mark-text'), '');
+  await first.reload();
+  await ready(first);
+
+  // Reverse the order with a detected mark instead of a generated copy.
+  await first.click('[data-mode=inspect]');
+  await select(first, { ...a, buffer: bytes });
+  await first.click('#action');
+  await first.waitForSelector('#result');
+  assert.equal(await first.textContent('#mark-text'), 'alpha');
+  await select(second, b);
+  await second.reload();
+  await ready(second);
+  assert.equal(await second.isVisible('#result'), false);
+  assert.equal(await second.textContent('#filename'), b.name);
+  await context.close();
+}
+
+async function checkForm(browser) {
+  const context = await browser.newContext({ viewport: { width: 320, height: 740 } });
+  context.setDefaultTimeout(7000);
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async value => { window.copiedText = value; },
+    } });
+    window.reads = [];
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (key) {
+      window.reads.push(key);
+      return get.call(this, key);
+    };
+  });
+
+  const page = await open(context);
+  const source = await fixture(1);
+  await select(page, { ...source, buffer: Buffer.from('not a PDF') });
+  assert.equal(await page.textContent('#error'), 'Choose a PDF file.');
+  assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint error');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.isVisible('#empty'), true);
+
+  const longName = 'Monthly report '.repeat(11) + 'version-2026.pdf';
+  await select(page, { ...source, name: longName });
+  assert.equal(await page.isVisible('.file-check'), false);
+  assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint');
+  assert.match(await page.innerText('#name-toggle'), /2026\.pdf$/);
+  await page.locator('#name-toggle').press('Enter');
+  assert.equal(await page.isVisible('#filename'), true);
+  assert.equal(await page.innerText('#filename'), longName);
+  await page.click('#name-toggle');
+  assert.equal(await page.getAttribute('#name-toggle', 'aria-expanded'), 'false');
+
+  for (const suffix of ['A', 'B']) {
+    const value = 'x'.repeat(254) + suffix;
+    await page.fill('#mark', value);
+    await page.click('#action');
+    assert.equal(await page.inputValue('#mark'), value);
+    assert.equal(await page.textContent('#mark-count'), '255 / 254');
+    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint error');
+    assert.equal(await page.isVisible('#result'), false);
+  }
+  await page.fill('#mark', '\u200b');
+  await page.click('#action');
+  assert.match(await page.textContent('#error'), /visible character/);
+
+  const text = 'reader+42@example.org';
+  const original = await saveCopy(page, text);
+  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
+  const box = await page.locator('#download').boundingBox();
+  await page.click('#copy');
+  assert.equal(await page.evaluate(() => window.copiedText), text);
+  assert.equal(await page.getAttribute('#copy', 'aria-label'), 'Copied');
+  assert.deepEqual(await page.locator('#download').boundingBox(), box);
+  await page.waitForSelector('#copy:not(.copied)');
+  assert.equal(await page.getAttribute('#copy', 'aria-label'), 'Copy mark');
+  await page.reload();
+  await ready(page);
+  assert.deepEqual(await page.evaluate(() => window.reads), ['state']);
+  const [again] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+  assert.deepEqual(readFileSync(await again.path()), original);
+  assert.deepEqual(await page.evaluate(() => window.reads), ['state', 'copy']);
+
+  await page.click('#language');
+  let release;
+  const wait = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/js/app.js', async route => {
+    await wait;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: 'commit' });
+  await page.waitForSelector('#startup');
+  assert.equal(await page.textContent('#startup'), 'Восстанавливаем данные…');
+  assert.equal(await page.isVisible('#empty'), false);
+  release();
+  await ready(page);
+  assert.equal(await page.locator('#startup').count(), 0);
+  assert.equal(await page.textContent('#uses-title'), 'Для кого');
+  assert.equal(await page.textContent('#mark-text'), text);
+  await page.unroute('**/assets/js/app.js');
+  await page.click('#remove');
+  await select(page, { ...source, buffer: Buffer.from('%PDF-1.7\nbroken\n%%EOF') });
+  await page.click('#action');
+  await page.waitForSelector('#error');
+  const message = await page.textContent('#error');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.textContent('#error'), message);
+  assert.equal(await page.isVisible('.file-check'), false);
+  await context.close();
+}
+
+async function checkUpgrade(browser) {
+  const page = await browser.newPage();
+  const file = await fixture(1);
+  await page.goto(address + 'assets/img/mark.svg');
+  await page.evaluate(buffer => new Promise((resolve, reject) => {
+    const request = indexedDB.open('metkaid-workspace', 1);
+    request.onupgradeneeded = () => {
+      const store = request.result.createObjectStore('workspace');
+      store.put({ name: 'old.pdf', bytes: new Uint8Array(buffer) }, 'mark');
+      store.put('draft value', 'draft');
+      store.put({ status: 'created', mark: 'unverified', copy: {} }, 'result');
+    };
+    request.onsuccess = () => { request.result.close(); resolve(); };
+    request.onerror = () => reject(request.error);
+  }), Array.from(file.buffer));
+  await page.goto(address);
+  await ready(page);
+  assert.equal(await page.inputValue('#mark'), 'draft value');
+  assert.equal(await page.textContent('#filename'), 'old.pdf');
+  assert.equal(await page.isVisible('#download'), false);
+  assert.match(await page.textContent('#storage-error'), /matched/);
+  await saveCopy(page, 'tested');
+  await page.close();
+}
+
+async function run() {
+  for (const engine of [chromium, webkit, firefox]) {
+    const browser = await engine.launch();
+    try {
+      await checkHeadings(browser);
+      await checkPageChanges(browser);
+      await checkTabs(browser);
+      if (engine === chromium) {
+        await checkLocalFile(browser);
+        await checkForm(browser);
+        await checkUpgrade(browser);
+      }
+      console.log('Passed regressions', engine.name());
+    } finally {
+      await browser.close();
+    }
+  }
+}
+
+run().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

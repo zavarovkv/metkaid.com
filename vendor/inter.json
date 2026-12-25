@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/zavarovkv/hugo-mini",
+  "revision": "f690e94c38848bb3eb0af34d2cf43ae280673af5",
+  "source": "static/fonts/inter-v20-cyrillic_cyrillic-ext_latin_latin-ext-{weight}.woff2",
+  "license": "vendor/inter.LICENSE",
+  "sha256": {
+    "assets/fonts/inter-300.woff2": "f0fe268d2612355da65ae5da244cec99ab63d5bdeb08b35f7c6af38ec524f1c7",
+    "assets/fonts/inter-500.woff2": "7e20235ba5e416c6ec0a1ffc872f72d9389a22a416ac898f7b15ab6574edb0e0",
+    "assets/fonts/inter-600.woff2": "46aee58cf273df3edbb19e44db66de5a87106fe641f57e08573e62688757a003"
+  }
+}
