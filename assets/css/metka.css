@@ -197,7 +197,7 @@ svg {
   justify-content: center;
   align-items: center;
   gap: .75rem;
-  min-block-size: 9.5rem;
+  min-block-size: 7rem;
   padding: .5rem;
   border-radius: .875rem;
 }
@@ -205,12 +205,12 @@ svg {
   min-block-size: 5.5rem;
   justify-content: flex-start;
   padding-block: .375rem;
+  padding-inline-start: 1.25rem;
   background: var(--beauty-surface);
 }
 #drop:not(.filled) {
   background: color-mix(in srgb, var(--beauty-heading) 2%, var(--beauty-background));
 }
-#drop:not(.filled) .paper { display: none; }
 #empty { text-align: center; }
 /* Keep the native file chooser and its animated outline on the same bounds. */
 #file {
@@ -225,24 +225,19 @@ svg {
 }
 #file:disabled { cursor: progress; }
 .picker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .625rem;
+  display: block;
   margin: 0;
   color: var(--beauty-heading);
   font-size: var(--beauty-reading-size);
   line-height: 1.4;
   font-weight: var(--beauty-link-weight);
 }
-.clip { color: var(--beauty-hover); width: 1.25rem; height: 1.25rem; }
 .picker [data-i18n="select"], .picker [data-i18n="release"] { display: none; }
 @media (max-width: 29rem), (hover: none) and (pointer: coarse) {
   .picker [data-i18n="select"] { display: inline; }
   .picker [data-i18n="drop"] { display: none; }
 }
 .upload small { display: block; margin-block-start: .25rem; }
-#hint { margin-block-start: var(--note-gap); text-wrap: balance; }
 .drop-outline {
   position: absolute;
   inset: 0;
@@ -281,18 +276,8 @@ svg {
 @media (forced-colors: active) {
   .drop-outline { stroke: ButtonText; }
 }
-.paper { position: relative; flex: none; width: 4.5rem; }
-.filled .paper { width: 3.75rem; }
-.paper svg { width: 100%; height: auto; display: block; stroke-width: 1.15; }
-.paper img { position: absolute; top: 33%; left: 36%; width: 35%; height: auto; transform: rotate(8deg); }
-.back { fill: #ffded0; stroke: #fabb9f; }
-.sheet, .fold { fill: white; stroke: #d8d6d3; }
-.sheet { filter: drop-shadow(0 3px 2px #34261314); }
-.fold { fill: #f5f4f3; }
-.file-check { display: none; stroke: var(--beauty-surface); stroke-width: 3; }
+.file-check { display: none; color: var(--beauty-success); stroke-width: 2.5; }
 .checked .file-check { display: block; }
-.file-check circle { fill: var(--beauty-success); }
-.file-check path { stroke-width: 4; }
 #selection { display: flex; flex: 1; align-items: center; gap: .75rem; min-inline-size: 0; font-size: 1rem; }
 .file-info { min-inline-size: 0; }
 #filename {
@@ -448,7 +433,7 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   main { --form-gap: 1.25rem; }
   hgroup { margin-block-end: 1rem; }
   .modes button { gap: .3rem; }
-  .upload { min-block-size: 8.25rem; }
+  .upload { min-block-size: 6rem; }
   #mark-result { gap: .5rem; }
   .actions { gap: 1rem; }
 }
@@ -472,8 +457,6 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
 }
 @media (max-width: 370px) {
   .beauty-nav-end { gap: .75rem; }
-  .upload { gap: .45rem; padding-inline: .5rem; }
   #selection { gap: .25rem; }
-  .upload .paper { width: 2.75rem; }
   .modes { font-size: .9375rem; }
 }

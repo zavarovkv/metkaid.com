@@ -118,7 +118,11 @@ async function checkFormSpacing(page, width) {
   });
   assert.deepEqual(gaps.map(Math.round), Array(3).fill(width <= 640 ? 20 : 28));
   assert.equal(hintGap, 8);
-  assert.equal(uploadHeight, width <= 640 ? 132 : 152);
+  assert.equal(uploadHeight, width <= 640 ? 96 : 112);
+  assert.equal(await page.isVisible('#hint'), false);
+  assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint');
+  assert.equal(await page.locator('#drop img, .picker svg').count(), 0);
+  assert.equal(await page.locator('#drop').innerText(), await page.locator('.picker').innerText());
   assert.equal(line, '0px');
 }
 
@@ -297,10 +301,8 @@ async function check(browser, width, colorScheme) {
     ['assets/css/beauty.css', 'assets/css/metka.css']);
   const icon = await page.getAttribute('link[rel=icon]', 'href');
   assert.equal(icon, 'assets/img/mark.svg');
-  for (const selector of ['.brand img', '.paper img']) {
-    assert.equal(await page.getAttribute(selector, 'src'), icon);
-    assert.ok(await page.locator(selector).evaluate(node => node.naturalWidth > 0));
-  }
+  assert.equal(await page.getAttribute('.brand img', 'src'), icon);
+  assert.ok(await page.locator('.brand img').evaluate(node => node.naturalWidth > 0));
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.fonts.check('500 16px Inter')), true);
   assert.equal(await page.textContent('footer time'), String(new Date().getFullYear()));

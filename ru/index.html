@@ -59,7 +59,7 @@
   <link rel="preload" href="../assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin="">
   <script src="../assets/js/preferences.js"></script>
   <link rel="stylesheet" href="../assets/css/beauty.css">
-  <link rel="stylesheet" href="../assets/css/metka.css?v=32f62e3a">
+  <link rel="stylesheet" href="../assets/css/metka.css?v=bb166788">
   <script defer="" src="../assets/js/locale.js?v=a74b88de"></script>
   <script defer="" src="../assets/js/menu.js"></script>
   <script defer="" src="../assets/js/headings.js"></script>
@@ -116,33 +116,17 @@
     <form id="document-form" class="ym-hide-content ym-disable-submit" novalidate="">
       <div class="upload" id="drop" data-nosnippet="">
         <svg class="drop-outline" aria-hidden="true"><rect width="100%" height="100%" rx="14"></rect></svg>
-        <div class="paper" aria-hidden="true">
-          <svg viewBox="0 0 100 90">
-            <g transform="rotate(-13 50 45)"><rect x="21" y="12" width="53" height="67" rx="6" class="back"></rect></g>
-            <g transform="rotate(8 52 45)">
-              <path class="sheet" d="M32 6h34l15 15v50a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z"></path>
-              <path class="fold" d="M66 6v10a5 5 0 0 0 5 5h10Z"></path>
-            </g>
-            <g class="file-check">
-              <circle cx="76" cy="69" r="18"></circle>
-              <path d="m68 69 5.5 5.5L85 63"></path>
-            </g>
-          </svg>
-          <img src="../assets/img/mark.svg" width="32" height="32" alt="">
-        </div>
         <div id="empty">
           <input id="file" class="ym-disable-keys" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
           <label for="file" class="picker">
-            <svg class="clip" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m20.5 11-8.6 8.6a6 6 0 0 1-8.5-8.5l8.4-8.4a4 4 0 0 1 5.7 5.7l-8.4 8.4a2 2 0 0 1-2.85-2.85L14 6.2"></path>
-            </svg>
             <span data-i18n="select" data-en="Choose a PDF">Выберите PDF</span>
             <span data-i18n="drop" data-en="Choose or drop a PDF">Выберите или перетащите PDF</span>
             <span data-i18n="release" data-en="Drop your PDF here">Отпустите файл</span>
           </label>
-          <small class="beauty-note" id="hint" data-i18n="onePDF" data-en="One file">Один файл</small>
+          <span id="hint" data-i18n="onePDF" hidden="" data-en="One file">Один файл</span>
         </div>
         <div id="selection" hidden="">
+          <svg class="file-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg>
           <div class="file-info">
             <strong id="filename" dir="auto"></strong>
             <button type="button" class="plain" id="name-toggle" aria-controls="filename" aria-expanded="false" hidden=""></button>

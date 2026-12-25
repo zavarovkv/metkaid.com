@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 const root = join(__dirname, '..');
 
-// Render only the public heading, logo and illustration from a static page.
+// The illustration belongs to the social card. Only the heading and brand come from the page.
 async function renderPreview(browser, filename) {
   const page = await browser.newPage({
     viewport: { width: 1200, height: 630 },
@@ -21,10 +21,21 @@ async function renderPreview(browser, filename) {
       style.textContent = css;
       document.head.append(style);
       const card = document.createElement('div');
-      card.className = 'upload';
+      card.className = 'preview-card';
       const heading = document.querySelector('hgroup');
       heading.prepend(document.querySelector('.brand'));
-      card.append(heading, document.querySelector('.paper'));
+      const paper = document.createElement('div');
+      paper.className = 'paper';
+      paper.innerHTML = `
+        <svg viewBox="0 0 100 90">
+          <g transform="rotate(-13 50 45)"><rect x="21" y="12" width="53" height="67" rx="6" class="back"/></g>
+          <g transform="rotate(8 52 45)">
+            <path class="sheet" d="M32 6h34l15 15v50a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z"/>
+            <path class="fold" d="M66 6v10a5 5 0 0 0 5 5h10Z"/>
+          </g>
+        </svg>`;
+      paper.append(heading.querySelector('.brand img').cloneNode());
+      card.append(heading, paper);
       document.body.replaceChildren(card);
       return document.documentElement.lang;
     }, readFileSync(join(__dirname, 'preview.css'), 'utf8'));
