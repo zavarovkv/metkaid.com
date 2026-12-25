@@ -84,7 +84,9 @@ async function checkFormSpacing(page, width) {
     const style = getComputedStyle(input);
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = style.font;
-    const width = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const width = input.getBoundingClientRect().width
+      - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth)
+      - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     return ctx.measureText(input.placeholder).width <= width;
   }), 'The placeholder should fit without clipping');
   assert.equal(await page.locator('.modes button').evaluateAll(buttons => buttons.every(button => {
@@ -118,6 +120,52 @@ async function checkFormSpacing(page, width) {
   assert.equal(hintGap, 8);
   assert.equal(uploadHeight, width <= 640 ? 132 : 152);
   assert.equal(line, '0px');
+}
+
+async function checkPicker(browser) {
+  const page = await browser.newPage({ reducedMotion: 'no-preference' });
+  await page.goto(address + 'ru/');
+  await ready(page);
+  const picker = page.locator('.picker');
+  const file = page.locator('#file');
+  const frame = page.locator('#drop > .drop-outline');
+  const animation = node => getComputedStyle(node).animationName;
+  assert.equal(await picker.innerText(), 'Выберите или перетащите PDF');
+  await file.hover();
+  assert.notEqual(await picker.locator('.drop-outline').evaluate(animation), 'none');
+
+  const pdf = await fixture();
+  const transfer = await page.evaluateHandle(bytes => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array(bytes)], 'test.pdf', { type: 'application/pdf' }));
+    return data;
+  }, Array.from(pdf.buffer));
+  const drag = type => file.dispatchEvent(type, { dataTransfer: transfer });
+  const layout = await positions(page);
+  await drag('dragover');
+  assert.equal(await picker.innerText(), 'Отпустите файл');
+  assert.notEqual(await frame.evaluate(animation), 'none');
+  assert.deepEqual(await positions(page), layout);
+  await drag('dragleave');
+  assert.equal(await picker.innerText(), 'Выберите или перетащите PDF');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await drag('dragover');
+  assert.equal(await frame.evaluate(animation), 'none');
+  assert.equal(await frame.evaluate(node => getComputedStyle(node).opacity), '1');
+  await drag('drop');
+  await page.waitForSelector('#selection');
+  assert.equal(await page.textContent('#filename'), pdf.name);
+  assert.equal(await page.locator('#drop.over').count(), 0);
+  await page.close();
+
+  const touch = await browser.newPage({ hasTouch: true, viewport: { width: 768, height: 900 } });
+  await touch.goto(address);
+  await ready(touch);
+  assert.equal(await touch.locator('.picker').innerText(), 'Choose a PDF');
+  const chooser = touch.waitForEvent('filechooser');
+  await touch.tap('#file');
+  assert.equal((await chooser).isMultiple(), false);
+  await touch.close();
 }
 
 async function checkActions(page) {
@@ -433,6 +481,7 @@ async function run() {
   try {
     assert.equal(await renderRussianPage(browser), readFileSync(join(__dirname, '../ru/index.html'), 'utf8'),
       'Run node scripts/render-ru.cjs to refresh ru/index.html');
+    await checkPicker(browser);
     await check(browser, 1280, 'light');
     await check(browser, 769, 'dark');
     await check(browser, 768, 'light');

@@ -113,6 +113,7 @@
 
     <form id="document-form" class="ym-hide-content ym-disable-submit" novalidate>
       <div class="upload" id="drop" data-nosnippet>
+        <svg class="drop-outline" aria-hidden="true"><rect width="100%" height="100%" rx="14"/></svg>
         <div class="paper" aria-hidden="true">
           <svg viewBox="0 0 100 90">
             <g transform="rotate(-13 50 45)"><rect x="21" y="12" width="53" height="67" rx="6" class="back"/></g>
@@ -129,7 +130,15 @@
         </div>
         <div id="empty">
           <input id="file" class="ym-disable-keys" type="file" accept=".pdf,application/pdf" aria-describedby="hint">
-          <p><label for="file" data-i18n="select">Choose a PDF</label> <span data-i18n="drop">or drop it here</span></p>
+          <label for="file" class="picker">
+            <svg class="drop-outline" aria-hidden="true"><rect width="100%" height="100%" rx="12"/></svg>
+            <svg class="clip" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m20.5 11-8.6 8.6a6 6 0 0 1-8.5-8.5l8.4-8.4a4 4 0 0 1 5.7 5.7l-8.4 8.4a2 2 0 0 1-2.85-2.85L14 6.2"/>
+            </svg>
+            <span data-i18n="select">Choose a PDF</span>
+            <span data-i18n="drop">Choose or drop a PDF</span>
+            <span data-i18n="release">Drop your PDF here</span>
+          </label>
           <small class="beauty-note" id="hint" data-i18n="onePDF">One file</small>
         </div>
         <div id="selection" hidden>

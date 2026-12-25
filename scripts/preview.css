@@ -7,7 +7,8 @@ body { padding: 1.5rem; }
 .upload {
   height: calc(100vh - 3rem);
   border-radius: 1.5rem;
-  border-width: 3px;
+  border: 3px dashed color-mix(in srgb, var(--beauty-link) 64%, var(--beauty-border));
+  background: color-mix(in srgb, var(--beauty-link) 4%, var(--beauty-background));
   padding: 4rem 1rem 4rem 4rem;
   justify-content: space-between;
 }
