@@ -134,11 +134,14 @@ async function checkNavigation(page, width) {
   assert.equal(await contact.locator('small').isVisible(), false);
   if (!mobile) {
     assert.equal(await contact.innerText(), 'Contact');
-    assert.equal((await help.boundingBox()).y, (await contact.boundingBox()).y);
+    const lastLink = await contact.boundingBox();
+    const content = await page.locator('main').boundingBox();
+    assert.equal((await help.boundingBox()).y, lastLink.y);
+    assert.ok(Math.abs(lastLink.x + lastLink.width - content.x - content.width) < 1);
   }
   assert.equal(await toggle.isVisible(), mobile);
   assert.equal(await help.isVisible(), !mobile);
-  assert.equal(await page.isVisible('#help #privacy-note'), true);
+  assert.equal(await page.isVisible('#help-title + .beauty-steps'), true);
 
   if (mobile) {
     const layout = await positions(page);
@@ -394,7 +397,6 @@ async function checkStorageFailure(browser) {
   });
   await page.goto(address);
   await page.waitForSelector('#storage-error');
-  assert.equal(await page.isVisible('#privacy-note'), false);
   await page.setInputFiles('#file', await fixture());
   await page.fill('#mark', 'Заказ № 77');
   await page.click('#language');

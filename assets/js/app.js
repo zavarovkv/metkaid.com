@@ -39,7 +39,6 @@
   }
 
   function renderMessages() {
-    get('privacy-note').hidden = Boolean(storageProblem);
     get('error').hidden = !problem;
     get('error').textContent = problem ? t(problem, limits) : '';
     const status = storageProblem || notice;

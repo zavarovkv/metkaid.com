@@ -68,7 +68,7 @@ body > header { min-block-size: 2.75rem; }
 header nav { align-items: center; gap: 1.5rem; --beauty-link-weight: 500; }
 header a { display: flex; align-items: center; min-height: 2.75rem; }
 .brand { gap: 12px; font-size: 1rem; font-weight: var(--beauty-heading-weight); text-decoration: none; }
-.beauty-nav-end { display: flex; gap: inherit; margin-inline-start: 0; }
+.beauty-nav-end { display: flex; gap: inherit; }
 .contact-address { display: none; }
 main {
   --beauty-link-weight: 500;
@@ -368,7 +368,6 @@ svg {
 #mark-text { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; font-weight: 600; }
 #help ol { margin-block: 1.5rem; max-inline-size: none; }
 #help .beauty-steps > li::after { content: none; }
-#privacy-note { margin-block-start: .75rem; }
 #help h3 { font-size: 1em; }
 body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
 .footer-bar { justify-content: space-between; gap: .75rem; }
