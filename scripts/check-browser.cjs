@@ -122,22 +122,34 @@ async function checkFormSpacing(page, width) {
   assert.equal(line, '0px');
 }
 
+async function checkMovingOutline(page) {
+  const drop = page.locator('#drop');
+  const outline = drop.locator('.drop-outline');
+  assert.deepEqual(await outline.boundingBox(), await drop.boundingBox());
+  const offset = await outline.locator('rect').evaluate(node => {
+    const style = getComputedStyle(node);
+    if (style.strokeDasharray === 'none' || style.stroke === 'none') return null;
+    return style.strokeDashoffset;
+  });
+  assert.notEqual(offset, null);
+  await page.waitForFunction(initial => {
+    const rect = document.querySelector('#drop .drop-outline rect');
+    return getComputedStyle(rect).strokeDashoffset !== initial;
+  }, offset, { timeout: 2000 });
+}
+
 async function checkPicker(browser) {
   const page = await browser.newPage({ reducedMotion: 'no-preference' });
   await page.goto(address + 'ru/');
   await ready(page);
   const picker = page.locator('.picker');
   const file = page.locator('#file');
-  const frame = page.locator('#drop > .drop-outline');
+  const frame = page.locator('#drop .drop-outline rect');
   const animation = node => getComputedStyle(node).animationName;
-  const dashed = node => {
-    const style = getComputedStyle(node);
-    return Number(style.opacity) > 0 && style.strokeDasharray !== 'none';
-  };
   assert.equal(await picker.innerText(), 'Выберите или перетащите PDF');
-  assert.ok(await picker.locator('.drop-outline').evaluate(dashed));
+  await checkMovingOutline(page);
   await file.hover();
-  assert.notEqual(await picker.locator('.drop-outline').evaluate(animation), 'none');
+  await checkMovingOutline(page);
 
   const pdf = await fixture();
   const transfer = await page.evaluateHandle(bytes => {
@@ -154,6 +166,8 @@ async function checkPicker(browser) {
   await drag('dragleave');
   assert.equal(await picker.innerText(), 'Выберите или перетащите PDF');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await frame.evaluate(animation), 'none');
+  assert.ok(await frame.isVisible());
   await drag('dragover');
   assert.equal(await frame.evaluate(animation), 'none');
   assert.equal(await frame.evaluate(node => getComputedStyle(node).opacity), '1');
@@ -161,13 +175,14 @@ async function checkPicker(browser) {
   await page.waitForSelector('#selection');
   assert.equal(await page.textContent('#filename'), pdf.name);
   assert.equal(await page.locator('#drop.over').count(), 0);
+  assert.equal(await frame.isVisible(), false);
   await page.close();
 
-  const touch = await browser.newPage({ hasTouch: true, viewport: { width: 768, height: 900 } });
+  const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
   await touch.goto(address);
   await ready(touch);
   assert.equal(await touch.locator('.picker').innerText(), 'Choose a PDF');
-  assert.ok(await touch.locator('.picker .drop-outline').evaluate(dashed));
+  await checkMovingOutline(touch);
   const chooser = touch.waitForEvent('filechooser');
   await touch.tap('#file');
   assert.equal((await chooser).isMultiple(), false);

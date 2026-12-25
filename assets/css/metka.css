@@ -207,9 +207,12 @@ svg {
   padding-block: .375rem;
   background: var(--beauty-surface);
 }
+#drop:not(.filled) {
+  background: color-mix(in srgb, var(--beauty-heading) 2%, var(--beauty-background));
+}
 #drop:not(.filled) .paper { display: none; }
 #empty { text-align: center; }
-/* The native picker covers the whole drop target, including the space around the label. */
+/* Keep the native file chooser and its animated outline on the same bounds. */
 #file {
   position: absolute;
   inset: 0;
@@ -222,29 +225,24 @@ svg {
 }
 #file:disabled { cursor: progress; }
 .picker {
-  position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: .625rem;
-  min-block-size: 3rem;
   margin: 0;
-  padding: .625rem 1.375rem;
-  border-radius: .75rem;
-  background: color-mix(in srgb, var(--beauty-heading) 6%, var(--beauty-background));
   color: var(--beauty-heading);
-  font-size: 1rem;
+  font-size: var(--beauty-reading-size);
   line-height: 1.4;
   font-weight: var(--beauty-link-weight);
 }
-.clip { color: var(--beauty-hover); }
+.clip { color: var(--beauty-hover); width: 1.25rem; height: 1.25rem; }
 .picker [data-i18n="select"], .picker [data-i18n="release"] { display: none; }
 @media (max-width: 29rem), (hover: none) and (pointer: coarse) {
   .picker [data-i18n="select"] { display: inline; }
   .picker [data-i18n="drop"] { display: none; }
 }
 .upload small { display: block; margin-block-start: .25rem; }
-#hint { margin-block-start: .75rem; text-wrap: balance; }
+#hint { margin-block-start: var(--note-gap); text-wrap: balance; }
 .drop-outline {
   position: absolute;
   inset: 0;
@@ -254,37 +252,34 @@ svg {
   pointer-events: none;
   stroke: var(--beauty-control-border);
   stroke-width: 1.25;
-  stroke-dasharray: 5 5;
-  opacity: 0;
+  stroke-linecap: butt;
+  stroke-dasharray: 6 4;
 }
-.upload:not(.over) .picker .drop-outline { opacity: .8; }
+.filled:not(.over) > .drop-outline { display: none; }
 @media (hover: hover) {
-  #file:enabled:hover:not(:focus-visible) + .picker { background: transparent; }
-  .upload:not(.over) #file:enabled:hover:not(:focus-visible) + .picker .drop-outline {
-    opacity: 1;
-    stroke: var(--beauty-hover);
+  #drop:where(:not(.filled)):has(#file:where(:enabled):hover) {
+    background: color-mix(in srgb, var(--beauty-hover) 4%, var(--beauty-background));
   }
+  #drop:has(#file:enabled:hover) .drop-outline { stroke: var(--beauty-hover); }
 }
-.upload:not(.over) #file:focus-visible + .picker { outline: 2px solid var(--beauty-link); outline-offset: 3px; }
-.upload.over { background: color-mix(in srgb, var(--beauty-hover) 5%, var(--beauty-background)); }
-.over > .drop-outline { opacity: 1; stroke: var(--beauty-hover); }
-.over .picker { background: transparent; }
+#drop:has(#file:focus-visible) { outline: 2px solid var(--beauty-link); outline-offset: 3px; }
+#drop:is(.over, :has(#file:active)) {
+  background: color-mix(in srgb, var(--beauty-hover) 8%, var(--beauty-background));
+}
+.over > .drop-outline { stroke: var(--beauty-hover); stroke-width: 2; }
 .over .picker span { display: none; }
 .over .picker [data-i18n="release"] { display: inline; }
 @media (prefers-reduced-motion: no-preference) {
   .upload { transition: background-color .18s ease; }
-  .picker { transition: background-color .18s ease, transform .15s ease; }
+  .drop-outline { transition: stroke .16s ease, stroke-width .16s ease; }
+  .drop-outline rect { animation: trace 1s linear infinite; }
+  .picker { transition: transform .15s ease; }
   #file:active + .picker { transform: scale(.98); }
-  .drop-outline { transition: opacity .16s ease, stroke .16s ease, transform .2s ease-out; }
-  .upload:not(.over) > .drop-outline { transform: scale(.95, .9); }
-  .over > .drop-outline { animation: trace .65s linear infinite; }
-  @media (hover: hover) {
-    .upload:not(.over) #file:enabled:hover:not(:focus-visible) + .picker .drop-outline { animation: trace 1s linear infinite; }
-  }
 }
+/* One complete dash and gap per cycle, with no jump at the loop boundary. */
 @keyframes trace { to { stroke-dashoffset: -10; } }
 @media (forced-colors: active) {
-  .picker { outline: 1px solid ButtonText; }
+  .drop-outline { stroke: ButtonText; }
 }
 .paper { position: relative; flex: none; width: 4.5rem; }
 .filled .paper { width: 3.75rem; }
