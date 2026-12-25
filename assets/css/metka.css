@@ -297,9 +297,8 @@ svg {
 #mark { margin-block: 0; padding-block: .55rem; }
 #mark-count { float: inline-end; font-variant-numeric: tabular-nums; }
 #mark-count.over { color: var(--beauty-danger); }
-#detail, #error, #storage-error { margin: 0; }
+#detail, #error, #storage-error { margin: var(--note-gap) 0 0; }
 #detail:empty { display: none; }
-#detail, .workspace-tools { margin-block-start: var(--note-gap); }
 .primary {
   font-size: 1rem;
   width: fit-content;
@@ -333,14 +332,7 @@ svg {
   display: flex;
   align-items: center;
 }
-/* Reserve space for validation feedback without moving the instructions. */
-.workspace-tools {
-  display: grid;
-  align-content: start;
-  gap: var(--note-gap);
-  min-block-size: calc(var(--section-gap) - var(--note-gap));
-}
-.workspace-tools:has(p:not([hidden])) { padding-block-end: 1rem; }
+.workspace-tools { display: grid; }
 .actions { gap: 1.5rem; margin-block-start: var(--form-gap); container-type: inline-size; }
 #clear {
   flex: none;
@@ -366,6 +358,7 @@ svg {
   border-radius: var(--beauty-radius);
 }
 #mark-text { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; font-weight: 600; }
+#help { margin-block-start: var(--section-gap); }
 #help ol { margin-block: 1.5rem; max-inline-size: none; }
 #help .beauty-steps > li::after { content: none; }
 #help h3 { font-size: 1em; }
@@ -421,7 +414,7 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   #empty p span { display: none; }
 }
 @media (max-width: 29rem) {
-  .modes { justify-content: space-between; gap: .5rem; }
+  .modes { gap: 1rem; }
   .paper { width: 3.5rem; }
   .actions { gap: .75rem; }
   #clear [data-i18n="clear"] { display: none; }

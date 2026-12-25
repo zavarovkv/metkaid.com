@@ -32,8 +32,19 @@ async function download(page, selector) {
   return readFileSync(await file.path());
 }
 
+async function checkHelpGap(page) {
+  const gap = await page.evaluate(() => {
+    const last = document.querySelector('#storage-error:not([hidden])') ||
+      document.querySelector('#error:not([hidden])') || document.querySelector('.actions');
+    return document.querySelector('#help-title').getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+  });
+  const expected = Math.min(64, Math.max(48, page.viewportSize().width * .08));
+  assert.ok(Math.abs(gap - expected) < 1, `Expected ${expected}px before help, got ${gap}px`);
+}
+
 async function positions(page) {
-  return page.evaluate(() => ['.modes', '#drop', '.actions', '#help'].map(selector => {
+  await checkHelpGap(page);
+  return page.evaluate(() => ['.modes', '#drop', '.actions'].map(selector => {
     const { top, height } = document.querySelector(selector).getBoundingClientRect();
     return [Math.round(top + scrollY), Math.round(height)];
   }));
@@ -80,6 +91,12 @@ async function checkFormSpacing(page, width) {
     const label = button.querySelector('span');
     return button.offsetHeight >= 44 && label.offsetHeight < 2 * parseFloat(getComputedStyle(label).lineHeight);
   })), true);
+  if (width <= 464) {
+    const [first, second] = await page.locator('.modes button').evaluateAll(buttons =>
+      buttons.map(button => button.getBoundingClientRect().toJSON()));
+    assert.equal(first.left, (await page.locator('#drop').boundingBox()).x);
+    assert.equal(second.left - first.right, 16);
+  }
   assert.equal(await page.isVisible('#mark-hint'), true);
   assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
   const { gaps, hintGap, line, uploadHeight } = await page.evaluate(() => {
@@ -397,6 +414,7 @@ async function checkStorageFailure(browser) {
   });
   await page.goto(address);
   await page.waitForSelector('#storage-error');
+  await checkHelpGap(page);
   await page.setInputFiles('#file', await fixture());
   await page.fill('#mark', 'Заказ № 77');
   await page.click('#language');
