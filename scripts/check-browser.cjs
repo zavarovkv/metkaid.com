@@ -120,6 +120,26 @@ async function checkEditorSpacing(page, width) {
   await checkHelpGap(page);
 }
 
+async function checkFocus(page) {
+  const focus = selector => page.locator(selector).evaluate(node => {
+    const style = getComputedStyle(node);
+    return [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset];
+  });
+  const title = page.locator('h1 .heading-scroll');
+  await title.focus();
+  const ring = await focus('h1 .heading-scroll');
+  assert.equal(ring[0], 'solid');
+  assert.equal(ring[1], '1px');
+  assert.equal(ring[3], '4px');
+  assert.equal(await title.evaluate(node => getComputedStyle(node).borderRadius), '3px');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
+  assert.deepEqual(await focus('#drop'), ring);
+  await page.emulateMedia({ forcedColors: 'active' });
+  assert.equal((await focus('#drop'))[1], '2px');
+  await page.emulateMedia({ forcedColors: 'none' });
+}
+
 async function checkMovingOutline(page) {
   const drop = page.locator('#drop');
   const outline = drop.locator('.drop-outline');
@@ -319,6 +339,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.locator('main form ~ #help .beauty-step-marker').count(), 3);
   await checkFormSpacing(page, width);
 
+  await checkFocus(page);
   await checkNavigation(page, width);
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'language');

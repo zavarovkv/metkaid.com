@@ -41,6 +41,7 @@
   --beauty-h2-tracking: -.015em;
   --beauty-h2-margin: 0;
   --beauty-h2-font: 600 var(--beauty-h2-size)/1.25 var(--beauty-heading-font);
+  --beauty-focus-outline: var(--beauty-link-thickness) solid var(--beauty-link-decoration-color);
   --beauty-focus-offset: 4px;
   --beauty-link-thickness: .5px;
   --beauty-link-offset: .1em;
@@ -93,6 +94,7 @@ main .heading-scroll:is(:link, :visited, :hover, :active) {
   border: 0;
   padding: 0;
 }
+.heading-scroll.heading-shortcut-focus:focus-visible { outline: none; }
 svg {
   inline-size: 1.2rem;
   block-size: 1.2rem;
@@ -236,7 +238,10 @@ svg {
   }
   #drop:has(#file:enabled:hover) .drop-outline { stroke: var(--beauty-hover); }
 }
-#drop:has(#file:focus-visible) { outline: 2px solid var(--beauty-link); outline-offset: 3px; }
+#drop:has(#file:focus-visible) {
+  outline: var(--beauty-focus-outline);
+  outline-offset: var(--beauty-focus-offset);
+}
 #drop:is(.over, :has(#file:active)) {
   background: color-mix(in srgb, var(--beauty-hover) 8%, var(--beauty-background));
 }
@@ -354,7 +359,6 @@ svg {
 #clear:is(:hover, :focus-visible) { color: var(--beauty-hover); text-decoration-color: var(--beauty-link-decoration-hover); }
 #clear [aria-hidden] { display: none; }
 #error, #storage-error { color: var(--beauty-danger); }
-#result:focus-visible { outline-offset: .5rem; }
 #outcome { line-height: var(--beauty-line-height); letter-spacing: normal; }
 #mark-result {
   display: flex;

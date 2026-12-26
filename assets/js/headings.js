@@ -12,6 +12,7 @@
   }
 
   for (const link of links) {
+    link.addEventListener('blur', () => link.classList.remove('heading-shortcut-focus'));
     const heading = link.parentElement;
     heading.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -54,6 +55,7 @@
     if (event.repeat) return;
     const link = nextLink(event.key === 'ArrowDown' ? 1 : -1);
     if (!link) return;
+    link.classList.add('heading-shortcut-focus');
     link.focus({ preventScroll: true });
     align(link);
   });

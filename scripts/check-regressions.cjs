@@ -64,6 +64,7 @@ async function checkHeadings(browser) {
     await page.keyboard.press('Alt+ArrowDown');
     await page.waitForURL(address + '#' + id);
     assert.equal(await page.evaluate(() => document.activeElement.hash), '#' + id);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none');
   }
   await page.keyboard.press('Alt+ArrowUp');
   await page.waitForURL(address + '#create');
