@@ -13,6 +13,6 @@ function installPDFWorker(library) {
 }
 
 if (typeof document === 'undefined') {
-  importScripts('../../vendor/pdf-lib.min.js', 'pdf.js');
+  importScripts('../../vendor/pdf-lib.min.js', 'pdf.js' + self.location.search);
   installPDFWorker(PDFLib);
 }

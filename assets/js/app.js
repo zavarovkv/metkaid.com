@@ -2,7 +2,6 @@
   'use strict';
 
   const get = id => document.getElementById(id);
-  const modes = document.querySelectorAll('[data-mode]');
   const form = get('document-form');
   const input = get('file');
   const drop = get('drop');
@@ -21,14 +20,26 @@
   let copyTimer;
   let downloadUrl;
 
+  // The two storage slots remain readable for people returning from the tabbed UI.
+  function selected() {
+    return state.files[state.mode];
+  }
+
+  function canMark() {
+    const file = selected();
+    return file?.unmarked && !file.issue && !state.result;
+  }
+
   function renderFile() {
-    const file = state.files[state.mode];
+    const file = selected();
     drop.classList.toggle('filled', Boolean(file));
     drop.classList.toggle('checked', ['created', 'marked'].includes(state.result?.status));
     get('empty').hidden = Boolean(file);
     get('selection').hidden = !file;
     filenameView(file?.name || '');
     get('filesize').textContent = file ? formatSize(file.size) : '';
+    const checking = file && !file.issue && !state.result && !file.unmarked;
+    get('file-status').textContent = checking ? t('checking') : canMark() ? t('unmarked') : '';
     get('remove').title = t('remove');
   }
 
@@ -51,7 +62,7 @@
     renderMessages();
     for (const control of [input, mark]) {
       const invalid = code && field === control;
-      const hint = control === input ? 'hint' : 'mark-hint';
+      const hint = control === input ? 'hint' : 'file-status mark-hint';
       control.setAttribute('aria-describedby', invalid ? hint + ' error' : hint);
       if (invalid) control.setAttribute('aria-invalid', 'true');
       else control.removeAttribute('aria-invalid');
@@ -77,7 +88,7 @@
 
   async function save(change = 'all') {
     const current = state;
-    const file = state.files[state.mode];
+    const file = selected();
     updateClear();
     try {
       await workspace.save(state, change);
@@ -98,11 +109,10 @@
 
   function setBusy(value) {
     busy = value;
-    for (const control of [...modes, ...form.elements]) control.disabled = busy;
+    for (const control of form.elements) control.disabled = busy;
     updateClear();
-    mark.disabled = busy || state.mode === 'inspect';
+    mark.disabled = action.disabled = busy || !canMark();
     form.setAttribute('aria-busy', busy);
-    action.querySelector('span').textContent = t(state.mode + 'Action');
     if (busy) action.setAttribute('aria-label', t('process'));
     else action.removeAttribute('aria-label');
   }
@@ -142,21 +152,16 @@
     clearTimeout(copyTimer);
     copyFeedback();
     result.hidden = !data;
-    get('editor').inert = Boolean(data);
-    action.hidden = Boolean(data);
-    get('again').hidden = !data || state.mode !== 'inspect';
+    get('editor').hidden = action.hidden = !canMark();
+    get('again').hidden = !(selected()?.issue || (data && !data.copy));
     get('mark-text').textContent = data?.mark || '';
     download.hidden = !data?.copy;
-    if (!data) return;
-    get('mark-result').hidden = !data.mark;
-    get('outcome').textContent = t(data.status);
+    get('mark-result').hidden = !data?.mark;
+    get('outcome').textContent = data ? t(data.status) : '';
+    if (!data) get('detail').textContent = '';
   }
 
   function render() {
-    for (const button of modes) button.setAttribute('aria-pressed', button.dataset.mode === state.mode);
-    get('mark-row').inert = state.mode === 'inspect';
-    get('check-note').hidden = state.mode === 'mark';
-    action.querySelector('use').setAttribute('href', state.mode === 'mark' ? '#down' : '#search');
     get('hint').textContent = t('hint', limits);
     renderCount();
     renderFile();
@@ -170,6 +175,17 @@
     render();
   }
 
+  function resetFile(file = null) {
+    revokeDownload();
+    // Preserve only the user's draft, never a mark detected in someone else's PDF.
+    const text = state.result?.copy ? state.result.mark : state.text;
+    state = workspace.empty();
+    state.files.mark = file;
+    mark.value = state.text = text;
+    error();
+    render();
+  }
+
   async function choose(list) {
     if (busy || !list.length) return;
     const current = state;
@@ -179,65 +195,74 @@
     if (message) return error(message);
     error();
     setBusy(true);
+    let source;
     try {
-      const documentFile = await pdfClient.read(file);
-      if (current !== state) return;
-      await setFile(documentFile);
+      source = await pdfClient.read(file);
     } catch (reason) {
       if (current !== state) return;
       setBusy(false);
       return error(reason.message === 'notPDF' ? 'notPDF' : 'damaged');
     }
     if (current !== state) return;
-    setBusy(false);
-    (state.mode === 'mark' ? mark : action).focus();
+    resetFile(source);
+    await inspect('select');
   }
 
-  function setFile(file) {
-    // Keep a mark the user wrote, never one read from another PDF.
-    if (state.result && state.mode === 'mark') mark.value = state.text = state.result.mark;
+  async function inspect(change) {
+    const current = state;
+    const file = selected();
+    try {
+      // Keep the source intact when the worker takes ownership of the buffer.
+      file.bytes ??= await workspace.bytes(state.mode, file);
+      if (current !== state) return;
+      const data = await pdfClient.process('inspect', file, undefined, file.bytes.slice());
+      if (current !== state) return;
+      if (data.status === 'unmarked' && !data.signed) {
+        file.unmarked = true;
+        state.mode = 'mark';
+      } else {
+        state.result = data;
+        state.mode = 'inspect';
+      }
+    } catch (reason) {
+      if (current !== state) return;
+      if (reason.message === 'changed') return restore('changed');
+      file.issue = reason.message || 'failed';
+    }
+    state.files = { mark: null, inspect: null };
     state.files[state.mode] = file;
-    edit(state.mode);
-    return save(file ? 'select' : 'all');
-  }
-
-  function edit(mode) {
-    revokeDownload();
-    state.mode = mode;
-    state.result = null;
-    error(state.files[mode]?.issue, input, false);
+    await save(change);
+    if (current !== state || change !== 'select') return;
+    busy = false;
     render();
+    if (file.issue) return error(file.issue);
+    window.metkaGoal?.('pdf_check_success');
+    if (canMark()) mark.focus();
+    else result.focus();
   }
 
   async function submit(event) {
     event.preventDefault();
-    if (busy || state.result) return;
+    if (busy || !canMark()) return;
     const current = state;
-    const { mode, files, text } = state;
-    const file = files[mode];
-    if (!file) return error('choose');
-    if (mode === 'mark') {
-      const message = markIssue(text);
-      if (message) return error(message, mark);
-    }
+    const file = selected();
+    const message = markIssue(state.text);
+    if (message) return error(message, mark);
     error();
     setBusy(true);
     try {
-      // Only unsaved in-memory sources need a defensive copy for transfer.
-      const bytes = file.bytes ? file.bytes.slice() : await workspace.bytes(mode, file);
+      const bytes = file.bytes ? file.bytes.slice() : await workspace.bytes('mark', file);
       if (current !== state) return;
-      const data = await pdfClient.process(mode, file, mode === 'mark' ? text : undefined, bytes);
+      const data = await pdfClient.process('mark', file, state.text, bytes);
       if (current !== state) return;
       state.result = data;
-      delete file.issue;
-      if (mode === 'mark') mark.value = state.text = '';
+      mark.value = state.text = '';
       await save();
       if (current !== state) return;
       renderFile();
       renderResult();
       result.focus({ preventScroll: true });
-      if (mode === 'inspect') window.metkaGoal?.('pdf_check_success');
-      else if (data.copy) {
+      if (data.copy) {
         window.metkaGoal?.('pdf_mark_success');
         await downloadCopy();
       }
@@ -247,8 +272,10 @@
       if (['notPDF', 'damaged', 'empty', 'encrypted', 'signed', 'invalidMark', 'alreadyMarked', 'tooComplex'].includes(reason.message)) {
         file.issue = reason.message;
         await save();
+        if (current !== state) return;
+        render();
       }
-      if (current === state) error(reason.message);
+      error(reason.message);
     } finally {
       if (current === state) setBusy(false);
     }
@@ -280,31 +307,29 @@
     copyTimer = setTimeout(() => copyFeedback(), 2000);
   }
 
-  for (const button of modes) button.onclick = () => {
-    if (state.mode === button.dataset.mode) return;
-    edit(button.dataset.mode);
-    save();
-  };
   form.onsubmit = submit;
   mark.oninput = () => {
     state.text = mark.value;
     renderCount();
     if (markLength(state.text) > limits.length) error('tooLong', mark, false);
-    else error(state.files.mark?.issue, input, false);
+    else error();
     save('draft');
   };
   input.onchange = () => choose(input.files);
   get('remove').onclick = () => {
-    setFile(null);
+    resetFile();
+    save();
     input.focus();
   };
   download.onclick = downloadCopy;
   get('copy').onclick = copyMark;
-  get('again').onclick = get('remove').onclick;
+  get('again').onclick = () => input.click();
   clear.onclick = () => {
+    revokeDownload();
     state = workspace.empty();
     form.reset();
-    edit('mark');
+    error();
+    render();
     save('reset');
     input.focus();
   };
@@ -338,6 +363,16 @@
       const saved = await workspace.restore(() => restore('changed'));
       if (pending !== state) return;
       state = saved;
+      const file = selected();
+      // Older drafts and negative results predate the signature check.
+      const unchecked = !state.result && !file?.unmarked;
+      const legacyResult = state.result?.status === 'unmarked' && !state.result.signed;
+      if (file && !file.issue && (unchecked || legacyResult)) {
+        const current = state;
+        state.result = null;
+        await inspect('all');
+        if (state !== current) return;
+      }
       if (state.pendingReview) notice = 'recheck';
     } catch {
       if (pending !== state) return;
@@ -345,7 +380,7 @@
     }
     mark.value = state.text;
     busy = false;
-    error(state.files[state.mode]?.issue, input, false);
+    error(selected()?.issue, input, false);
     render();
   }
 

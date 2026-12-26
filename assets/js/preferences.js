@@ -16,7 +16,7 @@ const preferences = (() => {
     retry.id = 'startup';
     retry.href = './';
     retry.textContent = root.lang === 'ru' ? 'Не удалось загрузить страницу. Повторить' : 'Loading failed. Try again';
-    document.querySelector('.modes')?.before(retry);
+    document.getElementById('document-form')?.before(retry);
   }
 
   function onError(event) {

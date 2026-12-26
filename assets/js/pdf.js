@@ -421,7 +421,12 @@ function createPDFProcessor({
 
   return async function processPDF({ action, bytes, mark }) {
     try {
-      if (action === 'inspect') return inspect(await load(bytes));
+      if (action === 'inspect') {
+        const doc = await load(bytes);
+        const result = inspect(doc);
+        if (result.status === 'unmarked' && signed(doc)) result.signed = true;
+        return result;
+      }
       if (action !== 'mark') throw new FileError('unknownAction');
       if (markIssue(mark)) throw new FileError('invalidText');
       const copy = await createCopy(await load(bytes), mark.trim());

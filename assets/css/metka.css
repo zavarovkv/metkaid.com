@@ -61,7 +61,7 @@
 html { background: var(--beauty-background); scrollbar-gutter: stable; }
 /* The saved PDF changes the form height. Reveal everything below the intro together. */
 .starting main > :not(hgroup, #startup), .starting body > footer, [inert] { visibility: hidden; }
-#startup ~ :is(.modes, #document-form) { display: none; }
+#startup ~ #document-form { display: none; }
 [hidden], .symbols { display: none !important; }
 body { --page-top: 1.25rem; margin-block: 0; padding: var(--page-top) 1.25rem 1.25rem; }
 body > header { min-block-size: 2.75rem; }
@@ -166,31 +166,10 @@ svg {
 }
 .menu-open .contact-address { display: block; color: var(--beauty-muted); font-size: 1rem; margin-block-start: .25rem; }
 #main-navigation .footer-controls { align-self: flex-end; margin-block-start: auto; padding-block-start: 1rem; }
-.modes {
-  container-type: inline-size;
-  display: flex;
-  gap: 1.75rem;
-  margin-block-end: var(--form-gap);
-  border-block-end: 1px solid var(--beauty-border);
-}
-.modes button {
-  color: var(--beauty-link);
-  min-block-size: 3rem;
-  margin-block-end: -1px;
-  border-block-end: 2px solid transparent;
-  border-radius: 0;
-}
-.modes button[aria-pressed="true"] {
-  color: var(--beauty-heading);
-  border-color: var(--beauty-hover);
-}
-.modes [aria-pressed="true"] svg, .modes button[aria-pressed="false"]:hover { color: var(--beauty-hover); }
-/* The two views share a grid cell so the controls below keep their position. */
-.workspace, .field { display: grid; grid-template-columns: minmax(0, 1fr); }
-.workspace > *, .field > * { grid-area: 1 / 1; min-inline-size: 0; }
-.workspace { margin-block-start: var(--form-gap); }
-#check-note { align-self: center; }
-#mark-hint, #check-note p { margin: var(--note-gap) 0 0; }
+#editor, #result { margin-block-start: var(--form-gap); }
+#mark-hint { margin: var(--note-gap) 0 0; }
+#file-status { color: var(--beauty-text); font-weight: var(--beauty-link-weight); }
+#file-status:not(:empty)::before { content: " · "; color: var(--beauty-muted); }
 .upload {
   position: relative;
   display: flex;
@@ -322,7 +301,7 @@ svg {
 #copy.copied { color: var(--beauty-success); }
 #copy.copied .copy-icon, #copy:not(.copied) .copied-icon { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#mark-row label, #outcome { margin-block-end: var(--note-gap); font-size: 1em; font-weight: var(--beauty-heading-weight); }
+#editor label, #outcome { margin-block-end: var(--note-gap); font-size: 1em; font-weight: var(--beauty-heading-weight); }
 #mark { margin-block: 0; padding-block: .55rem; }
 #mark-count { float: inline-end; font-variant-numeric: tabular-nums; }
 #mark-count.over { color: var(--beauty-danger); }
@@ -362,6 +341,7 @@ svg {
   align-items: center;
 }
 .workspace-tools { display: grid; }
+.actions:not(:has(> :not([hidden]))) { display: none; }
 .actions { gap: 1.5rem; margin-block-start: var(--form-gap); container-type: inline-size; }
 #clear {
   flex: none;
@@ -375,7 +355,6 @@ svg {
 #clear [aria-hidden] { display: none; }
 #error, #storage-error { color: var(--beauty-danger); }
 #result:focus-visible { outline-offset: .5rem; }
-#result:has(#mark-result[hidden]) { align-self: center; }
 #outcome { line-height: var(--beauty-line-height); letter-spacing: normal; }
 #mark-result {
   display: flex;
@@ -420,7 +399,6 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
     --beauty-fine-print-size: .9375rem;
   }
   body > header { margin-block-end: 2rem; }
-  .modes { font-size: 1rem; gap: 1.25rem; }
   .starting:not(.menu-open) #main-navigation { display: none; }
   .brand { gap: 13px; font-size: 1.25rem; }
   .primary { padding-inline: 1.75rem; }
@@ -432,23 +410,20 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   body > header { margin-block-end: 1.5rem; }
   main { --form-gap: 1.25rem; }
   hgroup { margin-block-end: 1rem; }
-  .modes button { gap: .3rem; }
   .upload { min-block-size: 6rem; }
   #mark-result { gap: .5rem; }
   .actions { gap: 1rem; }
 }
 @media (max-width: 29rem) {
-  .modes { gap: 1rem; }
   .actions { gap: .75rem; }
   #clear [data-i18n="clear"] { display: none; }
   #clear [aria-hidden] { display: inline; }
 }
-/* Use the space left after the scrollbar for both control rows. */
+/* Use the space left after the scrollbar for the actions. */
 @container (max-width: 21.5rem) {
   .primary { padding-inline: 1.5rem; }
 }
 @container (max-width: 20.75rem) {
-  .modes svg { display: none; }
   .primary { padding-inline: 1.25rem; font-size: .9375rem; }
   .primary svg, [aria-busy="true"] #action::before { display: none; }
 }
@@ -458,5 +433,4 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
 @media (max-width: 370px) {
   .beauty-nav-end { gap: .75rem; }
   #selection { gap: .25rem; }
-  .modes { font-size: .9375rem; }
 }

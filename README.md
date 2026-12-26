@@ -26,9 +26,9 @@ Open [MetkaID in your browser](http://localhost:4173/).
 
 ## How it works
 
-1. Choose an original PDF up to 100 MiB. Enter a unique code for this copy.
-2. Select **Download marked PDF** and send the copy to the recipient. Keep a separate record of who received each code.
-3. To identify a copy, open it under **Check a PDF**, select **Check mark** and look up the code in your records.
+1. Choose or drop a PDF up to 100 MiB. MetkaID checks it automatically in your browser.
+2. If no mark is found, enter a unique code and select **Download marked PDF**. Keep a separate record of who received each code.
+3. To identify a copy, open it the same way. If MetkaID finds a mark, it displays the code for you to look up.
 
 Anyone with the PDF can read the mark. Keep personal information out of the code. A match cannot prove who shared the file.
 

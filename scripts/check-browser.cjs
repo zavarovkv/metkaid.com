@@ -35,7 +35,7 @@ async function download(page, selector) {
 async function checkHelpGap(page) {
   const gap = await page.evaluate(() => {
     const last = document.querySelector('#storage-error:not([hidden])') ||
-      document.querySelector('#error:not([hidden])') || document.querySelector('.actions');
+      document.querySelector('#error:not([hidden])') || document.querySelector('#document-form');
     return document.querySelector('#help-title').getBoundingClientRect().top - last.getBoundingClientRect().bottom;
   });
   const expected = Math.min(64, Math.max(48, page.viewportSize().width * .08));
@@ -44,9 +44,9 @@ async function checkHelpGap(page) {
 
 async function positions(page) {
   await checkHelpGap(page);
-  return page.evaluate(() => ['.modes', '#drop', '.actions'].map(selector => {
+  return page.evaluate(() => ['#drop', '.actions'].map(selector => {
     const { top, height } = document.querySelector(selector).getBoundingClientRect();
-    return [Math.round(top + scrollY), Math.round(height)];
+    return height ? [Math.round(top + scrollY), Math.round(height)] : null;
   }));
 }
 
@@ -80,6 +80,20 @@ async function checkFormSpacing(page, width) {
   assert.equal(intro.letterSpacing, 'normal');
   assert.equal(intro.width, await page.locator('#document-form').evaluate(node => node.clientWidth));
   assert.ok(intro.fits);
+  assert.equal(await page.locator('[data-mode], .modes').count(), 0);
+  for (const selector of ['#action', '#mark', '#result', '.actions']) {
+    assert.equal(await page.isVisible(selector), false);
+  }
+  assert.equal((await page.locator('#drop').boundingBox()).height, width <= 640 ? 96 : 112);
+  assert.equal(await page.isVisible('#hint'), false);
+  assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint');
+  assert.equal(await page.locator('#drop img, .picker svg').count(), 0);
+  assert.equal(await page.locator('#drop').innerText(), await page.locator('.picker').innerText());
+  assert.equal(await page.locator('#help').evaluate(node => getComputedStyle(node).borderTopWidth), '0px');
+  await checkHelpGap(page);
+}
+
+async function checkEditorSpacing(page, width) {
   assert.ok(await page.locator('#mark').evaluate(input => {
     const style = getComputedStyle(input);
     const ctx = document.createElement('canvas').getContext('2d');
@@ -89,41 +103,21 @@ async function checkFormSpacing(page, width) {
       - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     return ctx.measureText(input.placeholder).width <= width;
   }), 'The placeholder should fit without clipping');
-  assert.equal(await page.locator('.modes button').evaluateAll(buttons => buttons.every(button => {
-    const label = button.querySelector('span');
-    return button.offsetHeight >= 44 && label.offsetHeight < 2 * parseFloat(getComputedStyle(label).lineHeight);
-  })), true);
-  if (width <= 464) {
-    const [first, second] = await page.locator('.modes button').evaluateAll(buttons =>
-      buttons.map(button => button.getBoundingClientRect().toJSON()));
-    assert.equal(first.left, (await page.locator('#drop').boundingBox()).x);
-    assert.equal(second.left - first.right, 16);
-    const row = await page.locator('.modes').boundingBox();
-    assert.ok(second.right <= row.x + row.width + 1);
-  }
   assert.equal(await page.isVisible('#mark-hint'), true);
-  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
-  const { gaps, hintGap, line, uploadHeight } = await page.evaluate(() => {
+  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'file-status mark-hint');
+  const { gaps, hintGap } = await page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
     return {
       gaps: [
-        box('#drop').top - box('.modes').bottom,
-        box('#mark-row').top - box('#drop').bottom,
+        box('#editor').top - box('#drop').bottom,
         box('#action').top - box('#mark-hint').bottom,
       ],
       hintGap: box('#mark-hint').top - box('#mark').bottom,
-      line: getComputedStyle(document.getElementById('help')).borderTopWidth,
-      uploadHeight: box('#drop').height,
     };
   });
-  assert.deepEqual(gaps.map(Math.round), Array(3).fill(width <= 640 ? 20 : 28));
+  assert.deepEqual(gaps.map(Math.round), Array(2).fill(width <= 640 ? 20 : 28));
   assert.equal(hintGap, 8);
-  assert.equal(uploadHeight, width <= 640 ? 96 : 112);
-  assert.equal(await page.isVisible('#hint'), false);
-  assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint');
-  assert.equal(await page.locator('#drop img, .picker svg').count(), 0);
-  assert.equal(await page.locator('#drop').innerText(), await page.locator('.picker').innerText());
-  assert.equal(line, '0px');
+  await checkHelpGap(page);
 }
 
 async function checkMovingOutline(page) {
@@ -156,11 +150,12 @@ async function checkPicker(browser) {
   await checkMovingOutline(page);
 
   const pdf = await fixture();
-  const transfer = await page.evaluateHandle(bytes => {
+  const transferFor = buffer => page.evaluateHandle(bytes => {
     const data = new DataTransfer();
     data.items.add(new File([new Uint8Array(bytes)], 'test.pdf', { type: 'application/pdf' }));
     return data;
-  }, Array.from(pdf.buffer));
+  }, Array.from(buffer));
+  const transfer = await transferFor(pdf.buffer);
   const drag = type => file.dispatchEvent(type, { dataTransfer: transfer });
   const layout = await positions(page);
   await drag('dragover');
@@ -177,9 +172,24 @@ async function checkPicker(browser) {
   assert.equal(await frame.evaluate(node => getComputedStyle(node).opacity), '1');
   await drag('drop');
   await page.waitForSelector('#selection');
+  await ready(page);
+  assert.equal(await page.innerText('#file-status'), 'Метка не найдена');
+  assert.equal(await page.isVisible('#mark'), true);
+  assert.equal(await page.isVisible('#action'), true);
   assert.equal(await page.textContent('#filename'), pdf.name);
   assert.equal(await page.locator('#drop.over').count(), 0);
   assert.equal(await frame.isVisible(), false);
+
+  await page.fill('#mark', 'A-42');
+  const copy = await download(page, '#action');
+  await ready(page);
+  await page.locator('#drop').dispatchEvent('drop', { dataTransfer: await transferFor(copy) });
+  await ready(page);
+  assert.equal(await page.innerText('#outcome'), 'Метка найдена');
+  assert.equal(await page.innerText('#mark-text'), 'A-42');
+  for (const selector of ['#editor', '#action', '#download']) {
+    assert.equal(await page.isVisible(selector), false);
+  }
   await page.close();
 
   const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
@@ -306,8 +316,6 @@ async function check(browser, width, colorScheme) {
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.fonts.check('500 16px Inter')), true);
   assert.equal(await page.textContent('footer time'), String(new Date().getFullYear()));
-  assert.equal(await page.evaluate(() => document.getElementById('action').offsetWidth <
-    document.getElementById('document-form').offsetWidth), true);
   assert.equal(await page.locator('main form ~ #help .beauty-step-marker').count(), 3);
   await checkFormSpacing(page, width);
 
@@ -323,27 +331,29 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.textContent('#hint'), 'До 100 МБ. Файл остается на устройстве.');
   await checkFormSpacing(page, width);
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme === 'light' ? 'dark' : 'light');
-  const layout = await positions(page);
-  await page.locator('#action').press('Enter');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
-  assert.deepEqual(await positions(page), layout);
-  assert.equal(await page.textContent('#error'), 'Сначала выберите PDF.');
-  await checkErrorSpacing(page);
-  await page.click('#language');
-  assert.equal(await page.textContent('#error'), 'Choose a PDF first.');
-  await checkErrorSpacing(page);
-
   const source = await fixture();
+  await page.setInputFiles('#file', { ...source, name: 'other.txt' });
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
+  assert.equal(await page.textContent('#error'), 'Выберите файл в формате PDF.');
+  await checkHelpGap(page);
+  await page.click('#language');
+  assert.equal(await page.textContent('#error'), 'Choose a PDF file.');
+  await checkHelpGap(page);
+  await page.reload();
+  await ready(page);
   const empty = await positions(page);
   const longName = 'long'.repeat(50) + '.PDF';
   await page.setInputFiles('#file', { ...source, name: longName });
   await ready(page);
   const selected = await positions(page);
-  assert.deepEqual(selected[0], empty[0]);
-  assert.deepEqual(selected[1], [empty[1][0], 88]);
-  assert.equal(empty[2][0] - selected[2][0], empty[1][1] - 88);
+  assert.deepEqual(selected[0], [empty[0][0], 88]);
+  assert.equal(await page.textContent('#file-status'), 'No mark found');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'mark');
+  await checkEditorSpacing(page, width);
   await checkActions(page);
   await page.click('#language');
+  assert.equal(await page.textContent('#file-status'), 'Метка не найдена');
+  await checkEditorSpacing(page, width);
   await checkActions(page);
   await page.click('#language');
   assert.deepEqual(await positions(page), selected);
@@ -375,10 +385,11 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.textContent('#filename'), example);
   await page.click('#remove');
   assert.equal(await page.isVisible('#empty'), true);
-  assert.deepEqual(await positions(page), empty);
+  assert.equal(await page.isVisible('#editor'), false);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
   assert.equal(await page.inputValue('#mark'), mark);
-  await page.fill('#mark', '');
+  await page.click('#clear');
+  assert.deepEqual(await positions(page), empty);
   await page.setInputFiles('#file', source);
   await ready(page);
   const selection = await page.locator('#selection').boundingBox();
@@ -390,10 +401,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.getAttribute('#remove', 'aria-label'), 'Remove file');
   assert.equal(await page.locator('#selection :is(button, label, a):visible').count(), 1);
   assert.deepEqual(await positions(page), selected);
-  await page.click('[data-mode=inspect]');
-  assert.equal(await page.isVisible('#mark-hint'), false);
-  assert.deepEqual(await positions(page), empty);
-  await page.click('[data-mode=mark]');
+  assert.equal(await page.isVisible('#mark-hint'), true);
   await page.locator('#action').press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'mark');
   await checkErrorSpacing(page);
@@ -416,17 +424,16 @@ async function check(browser, width, colorScheme) {
   assert.equal(closeButton.x, copyButton.x);
   assert.equal(closeButton.width, 44);
   assert.equal(copyButton.width, 44);
-  assert.deepEqual(await positions(page), selected);
+  const created = await positions(page);
+  assert.deepEqual(created[0], selected[0]);
   await page.reload();
   await ready(page);
+  assert.deepEqual(await positions(page), created);
   assert.equal(await page.isVisible('#remove'), true);
   assert.deepEqual(await download(page, '#download'), bytes);
   assert.deepEqual(await page.evaluate(() => window.shifts), []);
   assert.equal(await page.isVisible('#again'), false);
-  await page.click('[data-mode=mark]');
-  assert.equal(await page.textContent('#filename'), source.name);
-  assert.equal(await page.isVisible('#result'), true);
-  assert.deepEqual(await download(page, '#download'), bytes);
+  assert.equal(await page.isVisible('#action'), false);
   await page.click('#remove');
   assert.equal(await page.isVisible('#empty'), true);
   assert.equal(await page.isVisible('#result'), false);
@@ -438,19 +445,18 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.isVisible('#result'), false);
   assert.equal(await page.inputValue('#mark'), mark);
   const draft = 'different@example.org';
-  await page.fill('#mark', draft);
-  await page.click('[data-mode=inspect]');
   await page.setInputFiles('#file', source);
   await ready(page);
-  await page.click('#action');
-  await page.waitForSelector('#result');
-  assert.equal(await page.textContent('#outcome'), 'No mark found');
+  assert.equal(await page.textContent('#file-status'), 'No mark found');
   assert.equal(await page.isVisible('.file-check'), false);
   assert.equal(await page.isVisible('#copy'), false);
-  await page.click('#again');
+  await page.fill('#mark', draft);
+  await page.click('#remove');
   await page.setInputFiles('#file', { ...source, buffer: bytes });
-  await page.click('#action');
-  await page.waitForSelector('#result');
+  await ready(page);
+  assert.equal(await page.isVisible('#editor'), false);
+  assert.equal(await page.isVisible('#action'), false);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'result');
   await page.reload();
   await ready(page);
   assert.equal(await page.textContent('#outcome'), 'Mark found');
@@ -465,7 +471,8 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.textContent('#mark-text'), mark);
   await page.click('#remove');
   assert.equal(await page.isVisible('#result'), false);
-  await page.click('[data-mode=mark]');
+  await page.setInputFiles('#file', source);
+  await ready(page);
   assert.equal(await page.inputValue('#mark'), draft);
   await page.click('#clear');
   await page.reload();

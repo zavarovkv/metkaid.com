@@ -3,6 +3,8 @@
 const pdfClient = (() => {
   // Resolve once from this script, independent of in-page language changes.
   const workerURL = new URL('worker.js', document.currentScript.src);
+  workerURL.search = new URL(document.currentScript.src).search;
+
   function fileError(file) {
     if (!/\.pdf$/i.test(file.name)) return 'notPDF';
     if (!file.size) return 'emptyFile';

@@ -133,8 +133,13 @@ async function checkPages(browser) {
   await page.close();
 
   const active = await browser.newPage();
+  // Keep synthetic checks out of production analytics, including the automatic inspection.
+  await active.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
+  await active.setContent('<p>Test document</p>');
+  const buffer = await active.pdf();
   await active.goto(address + '/?ref=test#help');
   await active.waitForSelector('html:not(.starting)', { state: 'attached' });
+  await active.setInputFiles('#file', { name: 'synthetic.pdf', mimeType: 'application/pdf', buffer });
   await active.fill('#mark', 'synthetic-copy-42');
   for (const lang of ['en', 'ru', 'en']) {
     if (await active.getAttribute('html', 'lang') !== lang) await active.click('#language');

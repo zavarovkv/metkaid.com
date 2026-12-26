@@ -136,7 +136,9 @@ test('refuses to rewrite a document containing a signature dictionary', async ()
   }));
   const field = pdf.context.register(pdf.context.obj({ FT: 'Sig', V: signature }));
   pdf.catalog.set(PDFName.of('AcroForm'), pdf.context.obj({ Fields: [field] }));
-  await assert.rejects(mark(await pdf.save()), { message: 'signed' });
+  const bytes = await pdf.save();
+  assert.deepEqual(await inspect(bytes), { status: 'unmarked', pages: 2, markedPages: 0, signed: true });
+  await assert.rejects(mark(bytes), { message: 'signed' });
 });
 
 test('refuses a damaged content mark even if the private layer is valid', async () => {

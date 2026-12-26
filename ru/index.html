@@ -57,22 +57,21 @@
   <link rel="preload" href="../assets/fonts/inter-300.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="preload" href="../assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="preload" href="../assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin="">
-  <script src="../assets/js/preferences.js"></script>
+  <script src="../assets/js/preferences.js?v=34cc763b"></script>
   <link rel="stylesheet" href="../assets/css/beauty.css">
-  <link rel="stylesheet" href="../assets/css/metka.css?v=bb166788">
-  <script defer="" src="../assets/js/locale.js?v=a74b88de"></script>
+  <link rel="stylesheet" href="../assets/css/metka.css?v=b4b7dd8f">
+  <script defer="" src="../assets/js/locale.js?v=f008d3b9"></script>
   <script defer="" src="../assets/js/menu.js"></script>
   <script defer="" src="../assets/js/headings.js"></script>
-  <script defer="" src="../assets/js/workspace.js"></script>
-  <script defer="" src="../assets/js/pdf.js"></script>
-  <script defer="" src="../assets/js/client.js"></script>
+  <script defer="" src="../assets/js/workspace.js?v=1c338e36"></script>
+  <script defer="" src="../assets/js/pdf.js?v=f0acf6cc"></script>
+  <script defer="" src="../assets/js/client.js?v=abff5b6c"></script>
   <script defer="" src="../assets/js/filename.js"></script>
   <script defer="" src="../assets/js/analytics.js" data-optional=""></script>
-  <script defer="" src="../assets/js/app.js"></script>
+  <script defer="" src="../assets/js/app.js?v=1143b261"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m16 16 5 5"></path></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></symbol>
   </svg>
   <header>
@@ -104,14 +103,6 @@
       <p data-i18n="intro" data-en="A hidden mark helps you trace a leaked PDF back to its recipient.">Скрытая метка поможет выяснить, чья копия PDF попала в&nbsp;сеть.</p>
     </hgroup>
     <noscript data-i18n="noScript" data-en="Enable JavaScript to work with PDFs.">Включите JavaScript для работы с PDF.</noscript>
-    <div class="modes" role="group" aria-label="Действие с PDF" data-i18n="modes" data-attr="aria-label" data-en="PDF action">
-      <button type="button" class="plain" data-mode="mark" aria-pressed="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4L5 15zM13 20h7"></path></svg><span data-i18n="markMode" data-en="Add a mark">Поставить метку</span>
-      </button>
-      <button type="button" class="plain" data-mode="inspect" aria-pressed="false">
-        <svg aria-hidden="true"><use href="#search"></use></svg><span data-i18n="inspectMode" data-en="Check a PDF">Проверить PDF</span>
-      </button>
-    </div>
 
     <form id="document-form" class="ym-hide-content ym-disable-submit" novalidate="">
       <div class="upload" id="drop" data-nosnippet="">
@@ -130,7 +121,7 @@
           <div class="file-info">
             <strong id="filename" dir="auto"></strong>
             <button type="button" class="plain" id="name-toggle" aria-controls="filename" aria-expanded="false" hidden=""></button>
-            <small class="beauty-note" id="filesize"></small>
+            <small class="beauty-note"><span id="filesize"></span><span id="file-status" role="status"></span></small>
           </div>
           <button type="button" class="plain icon-action" id="remove" aria-label="Убрать файл" data-i18n="remove" data-attr="aria-label" aria-describedby="filename filesize" data-en="Remove file">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg>
@@ -138,45 +129,36 @@
         </div>
       </div>
 
-      <div class="workspace" data-nosnippet="">
-        <div id="editor">
-          <div class="field">
-            <div id="mark-row">
-              <small class="beauty-note" id="mark-count" hidden=""></small>
-              <label for="mark" data-i18n="mark" data-en="Mark">Метка</label>
-              <input id="mark" class="ym-disable-keys" type="text" required="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Уникальный код копии" aria-describedby="mark-hint" data-i18n="placeholder" data-attr="placeholder" data-en="Unique code for this copy">
-              <p class="beauty-note" id="mark-hint" data-i18n="markHint" data-en="Anyone with the PDF can read the mark. Leave out personal information.">Метку может прочитать любой, у&nbsp;кого есть PDF. Не&nbsp;указывайте личные данные.</p>
-            </div>
-            <div id="check-note" hidden="">
-              <strong data-i18n="inspectTitle" data-en="What we check">Что проверяем</strong>
-              <p class="beauty-note" data-i18n="inspectBody" data-en="We compare the marks across pages and check whether any pages are missing or out of order.">Сверяем метки на&nbsp;страницах и&nbsp;проверяем, все&nbsp;ли страницы на&nbsp;месте и&nbsp;в&nbsp;нужном порядке.</p>
-            </div>
-          </div>
-        </div>
-
-        <section id="result" aria-labelledby="outcome" aria-live="polite" tabindex="-1" hidden="">
-          <h2 id="outcome"></h2>
-          <div id="mark-result" hidden="">
-            <bdi id="mark-text"></bdi>
-            <button type="button" class="plain icon-action" id="copy" aria-label="Скопировать метку" data-i18n="copy" data-attr="aria-label" data-en="Copy mark">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <g class="copy-icon">
-                  <rect x="8" y="8" width="12" height="13" rx="2"></rect>
-                  <path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"></path>
-                </g>
-                <path class="copied-icon" d="m5 12 4.5 4.5L19 7"></path>
-              </svg>
-            </button>
-          </div>
-          <span class="sr-only" id="copy-status" role="status"></span>
-          <p class="beauty-note" id="detail"></p>
-        </section>
+      <div id="editor" data-nosnippet="" hidden="">
+        <small class="beauty-note" id="mark-count" hidden=""></small>
+        <label for="mark" data-i18n="mark" data-en="New mark">Новая метка</label>
+        <input id="mark" class="ym-disable-keys" type="text" required="" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Уникальный код копии" aria-describedby="file-status mark-hint" data-i18n="placeholder" data-attr="placeholder" data-en="Unique code for this copy">
+        <p class="beauty-note" id="mark-hint" data-i18n="markHint" data-en="Anyone with the PDF can read the mark. Leave out personal information.">Метку может прочитать любой, у&nbsp;кого есть PDF. Не&nbsp;указывайте личные данные.</p>
       </div>
+
+      <section id="result" data-nosnippet="" aria-labelledby="outcome" aria-live="polite" tabindex="-1" hidden="">
+        <h2 id="outcome"></h2>
+        <div id="mark-result" hidden="">
+          <bdi id="mark-text"></bdi>
+          <button type="button" class="plain icon-action" id="copy" aria-label="Скопировать метку" data-i18n="copy" data-attr="aria-label" data-en="Copy mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g class="copy-icon">
+                <rect x="8" y="8" width="12" height="13" rx="2"></rect>
+                <path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"></path>
+              </g>
+              <path class="copied-icon" d="m5 12 4.5 4.5L19 7"></path>
+            </svg>
+          </button>
+        </div>
+        <span class="sr-only" id="copy-status" role="status"></span>
+        <p class="beauty-note" id="detail"></p>
+      </section>
+
       <div class="actions">
-        <button id="action" class="primary" type="submit">
+        <button id="action" class="primary" type="submit" hidden="">
           <svg aria-hidden="true"><use href="#down"></use></svg><span data-i18n="markAction" data-en="Download marked PDF">Скачать PDF с меткой</span>
         </button>
-        <button type="button" id="again" class="primary" data-i18n="inspectAgain" hidden="" data-en="Check another PDF">Проверить другой PDF</button>
+        <button type="button" id="again" class="primary" data-i18n="another" hidden="" data-en="Choose another PDF">Выбрать другой PDF</button>
         <button type="button" class="primary" id="download" hidden="">
           <svg aria-hidden="true"><use href="#down"></use></svg><span data-i18n="download" data-en="Download again">Скачать еще раз</span>
         </button>
@@ -198,21 +180,21 @@
           <span class="beauty-step-marker" aria-hidden="true">1</span>
           <div>
             <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle" data-en="Choose your PDF">Выберите PDF</a></h3>
-            <p data-i18n="originalBody" data-en="MetkaID hides the mark in two places on every page of the copy to make it harder to remove. Your original stays unchanged.">Чтобы метку было труднее удалить, MetkaID прячет ее в&nbsp;двух местах на&nbsp;каждой странице копии. Оригинал остается без&nbsp;изменений.</p>
+            <p data-i18n="originalBody" data-en="Your browser automatically checks for a MetkaID mark. The PDF stays on your device.">Браузер сразу проверит, есть&nbsp;ли в&nbsp;файле метка MetkaID. PDF останется на&nbsp;вашем устройстве.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">2</span>
           <div>
             <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle" data-en="Download the marked copy">Скачайте копию с&nbsp;меткой</a></h3>
-            <p data-i18n="createBody" data-en="Use a unique code for each recipient. Keep a separate record of which copy you sent to whom.">Для каждого получателя введите свой код. Запишите отдельно, кому какую копию отправили.</p>
+            <p data-i18n="createBody" data-en="If no mark is found, enter a unique code for this copy. MetkaID hides it in two places on each page and leaves the original unchanged.">Если метки нет, введите уникальный код для этой копии. MetkaID спрячет его в&nbsp;двух местах на&nbsp;каждой странице. Оригинал останется без&nbsp;изменений.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
             <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle" data-en="Check a copy">Проверьте копию</a></h3>
-            <p data-i18n="checkBody" data-en="Open the file under “Check a PDF” and look up the code in your records. The mark can’t prove who shared the file.">Откройте файл во&nbsp;вкладке «Проверить&nbsp;PDF» и&nbsp;сверьте код со&nbsp;своими записями. По&nbsp;метке нельзя доказать, кто распространил файл.</p>
+            <p data-i18n="checkBody" data-en="Keep a record of who received each code. Open a marked PDF here and compare the code with your records. A match can’t prove who shared the file.">Запишите, кому какую копию отправили. Чтобы проверить PDF, выберите его здесь и&nbsp;сверьте код с&nbsp;записями. По&nbsp;метке нельзя доказать, кто распространил файл.</p>
           </div>
         </li>
       </ol>

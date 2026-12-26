@@ -9,7 +9,7 @@ const { chromium, webkit, firefox } = require('playwright');
 
 const address = 'http://localhost:4173/';
 const script = readFileSync(join(__dirname, '../vendor/pdf-lib.min.js'), 'utf8');
-const { PDFDocument } = compileFunction(script + '\nreturn PDFLib')();
+const { PDFDocument, PDFName } = compileFunction(script + '\nreturn PDFLib')();
 
 async function fixture(pages) {
   const pdf = await PDFDocument.create();
@@ -71,6 +71,7 @@ async function checkHeadings(browser) {
   await page.waitForURL(address + 'ru/#create');
   assert.equal(await help.innerText(), 'Как это работает');
   assert.equal(await help.getAttribute('href'), '#help');
+  await select(page, await fixture(1));
   await page.fill('#mark', 'private@example.org');
   await page.keyboard.press('Alt+ArrowDown');
   assert.equal(await page.evaluate(() => location.href), address + 'ru/#create');
@@ -93,12 +94,11 @@ async function checkLocalFile(browser) {
   const input = await fixture(1);
   await select(page, input);
   const buffer = await saveCopy(page, 'order-42');
-  await page.click('[data-mode=inspect]');
+  await page.click('#remove');
   await select(page, { ...input, buffer });
-  await page.click('#action');
   await page.waitForSelector('#result');
   assert.equal(await page.textContent('#mark-text'), 'order-42');
-  assert.equal(workers.length, 2);
+  assert.equal(workers.length, 3);
   for (const url of workers) assert.match(url, /^blob:/);
   await page.close();
 }
@@ -155,9 +155,8 @@ async function checkPageChanges(browser) {
     subset.addPage().drawPage(embedded);
   }
   const changed = { ...input, buffer: Buffer.from(await subset.save()) };
-  await page.click('[data-mode=inspect]');
+  await page.click('#remove');
   await select(page, changed);
-  await page.click('#action');
   await page.waitForSelector('#result');
   assert.equal(await page.textContent('#mark-text'), 'order-42');
   assert.match(await page.textContent('#detail'), /2 of 3.*out of order/);
@@ -168,15 +167,42 @@ async function checkPageChanges(browser) {
   assert.match(await page.textContent('#detail'), /2 из 3.*Порядок страниц изменён/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
-  await page.click('[data-mode=mark]');
-  await page.click('#remove');
-  await select(page, changed);
-  await page.fill('#mark', 'order-99');
-  await page.click('#action');
-  await page.waitForSelector('#error');
-  assert.match(await page.textContent('#error'), /уже есть метка/);
+  assert.equal(await page.isVisible('#editor'), false);
+  assert.equal(await page.isVisible('#action'), false);
+  assert.equal(await page.isVisible('#again'), true);
   assert.equal(await page.isVisible('#download'), false);
   await context.close();
+}
+
+async function checkReadOnlyResults(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(7000);
+  await page.goto(address);
+  await ready(page);
+  const source = await fixture(2);
+  const signed = await PDFDocument.load(source.buffer);
+  signed.catalog.set(PDFName.of('Perms'), signed.context.obj({}));
+  await select(page, { ...source, buffer: Buffer.from(await signed.save()) });
+  assert.equal(await page.innerText('#outcome'), 'No mark found');
+  assert.match(await page.innerText('#detail'), /signature fields/);
+  assert.equal(await page.isVisible('#mark'), false);
+  await page.click('#remove');
+
+  const mixed = await PDFDocument.create();
+  for (const code of ['alpha', 'beta']) {
+    await select(page, source);
+    const copy = await PDFDocument.load(await saveCopy(page, code));
+    const [first] = await mixed.copyPages(copy, [0]);
+    mixed.addPage(first);
+    await page.click('#remove');
+  }
+  await select(page, { ...source, buffer: Buffer.from(await mixed.save()) });
+  assert.equal(await page.innerText('#outcome'), 'Conflicting marks');
+  assert.equal(await page.textContent('#mark-text'), '');
+  for (const selector of ['#mark', '#copy', '#action', '#download']) {
+    assert.equal(await page.isVisible(selector), false);
+  }
+  await page.close();
 }
 
 async function checkTabs(browser) {
@@ -209,9 +235,7 @@ async function checkTabs(browser) {
   await ready(first);
 
   // Reverse the order with a detected mark instead of a generated copy.
-  await first.click('[data-mode=inspect]');
   await select(first, { ...a, buffer: bytes });
-  await first.click('#action');
   await first.waitForSelector('#result');
   assert.equal(await first.textContent('#mark-text'), 'alpha');
   await select(second, b);
@@ -263,7 +287,7 @@ async function checkForm(browser) {
     await page.click('#action');
     assert.equal(await page.inputValue('#mark'), value);
     assert.equal(await page.textContent('#mark-count'), '255 / 254');
-    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint error');
+    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'file-status mark-hint error');
     assert.equal(await page.isVisible('#result'), false);
   }
   await page.fill('#mark', '\u200b');
@@ -272,7 +296,7 @@ async function checkForm(browser) {
 
   const text = 'reader+42@example.org';
   const original = await saveCopy(page, text);
-  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'mark-hint');
+  assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'file-status mark-hint');
   const box = await page.locator('#download').boundingBox();
   await page.click('#copy');
   assert.equal(await page.evaluate(() => window.copiedText), text);
@@ -292,7 +316,7 @@ async function checkForm(browser) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   let release;
   const wait = new Promise(resolve => { release = resolve; });
-  await page.route('**/assets/js/app.js', async route => {
+  await page.route('**/assets/js/app.js*', async route => {
     await wait;
     await route.continue();
   });
@@ -314,10 +338,10 @@ async function checkForm(browser) {
   assert.equal(await page.locator('#startup').count(), 0);
   assert.equal(await page.textContent('hgroup p'), intro);
   assert.equal(await page.textContent('#mark-text'), text);
-  await page.unroute('**/assets/js/app.js');
+  await page.unroute('**/assets/js/app.js*');
   await page.click('#remove');
   await select(page, { ...source, buffer: Buffer.from('%PDF-1.7\nbroken\n%%EOF') });
-  await page.click('#action');
+  assert.equal(await page.isVisible('#action'), false);
   await page.waitForSelector('#error');
   const message = await page.textContent('#error');
   await page.reload();
@@ -368,13 +392,14 @@ async function checkAnalytics(browser) {
 
   const pdf = await fixture(2);
   await select(page, pdf);
+  await goals(check);
   await page.click('#action');
   await page.waitForSelector('#error');
-  await goals();
+  await goals(check);
   const buffer = await saveCopy(page, 'private-mark');
   await ready(page);
   await page.click('#language');
-  await goals(created, download);
+  await goals(check, created, download);
 
   await page.evaluate(() => {
     const click = HTMLAnchorElement.prototype.click;
@@ -385,27 +410,25 @@ async function checkAnalytics(browser) {
     };
   });
   await page.click('#download');
-  await goals(created, download);
+  await goals(check, created, download);
   await Promise.all([page.waitForEvent('download'), page.click('#download')]);
-  await goals(created, download, download);
+  await goals(check, created, download, download);
 
-  await page.click('[data-mode=inspect]');
+  await page.click('#remove');
   await select(page, { ...pdf, buffer: Buffer.from('%PDF-1.7\nbroken\n%%EOF') });
-  await page.click('#action');
   await page.waitForSelector('#error');
-  await goals(created, download, download);
+  await goals(check, created, download, download);
   await page.click('#remove');
   await select(page, { ...pdf, buffer });
-  await page.click('#action');
   await page.waitForSelector('#result');
-  await goals(created, download, download, check);
+  await goals(check, created, download, download, check);
   await page.reload();
   await ready(page);
   await goals();
-  await page.click('#again');
-  await select(page, pdf);
-  await page.click('#action');
-  await page.waitForSelector('#result');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#again')]);
+  await chooser.setFiles(pdf);
+  await ready(page);
+  assert.equal(await page.isVisible('#mark'), true);
   await goals(check);
 
   requests.length = 0;
@@ -420,7 +443,7 @@ async function checkStartupFailure(browser) {
   const page = await browser.newPage();
   page.setDefaultTimeout(6000);
   for (const [path, retry] of [['', 'Loading failed. Try again'], ['ru/', 'Не удалось загрузить страницу. Повторить']]) {
-    await page.route('**/assets/js/app.js', route => route.abort(), { times: 1 });
+    await page.route('**/assets/js/app.js*', route => route.abort(), { times: 1 });
     await page.goto(address + path);
     await page.waitForSelector('#startup');
     assert.equal(await page.textContent('#startup'), retry);
@@ -468,6 +491,7 @@ async function run() {
       await checkPageChanges(browser);
       await checkTabs(browser);
       if (engine === chromium) {
+        await checkReadOnlyResults(browser);
         await checkLocalFile(browser);
         await checkForm(browser);
         await checkAnalytics(browser);
