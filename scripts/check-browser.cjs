@@ -3,33 +3,16 @@
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { compileFunction } = require('node:vm');
+const { address, fixture, ready: waitForForm, download } = require('./browser-helpers.cjs');
 const { chromium } = require('playwright');
 const renderRussianPage = require('./render-ru.cjs');
 
-const address = 'http://localhost:4173/';
 const mark = 'reader+42@example.org';
 
-async function fixture() {
-  const script = readFileSync(join(__dirname, '../vendor/pdf-lib.min.js'), 'utf8');
-  const { PDFDocument } = compileFunction(script + '\nreturn PDFLib')();
-  const pdf = await PDFDocument.create();
-  pdf.addPage().drawText('Example');
-  pdf.addPage();
-  return { name: 'test.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) };
-}
-
 async function ready(page) {
-  await page.waitForSelector('html:not(.starting)', { state: 'attached' });
-  await page.waitForSelector('#document-form[aria-busy="false"]', { state: 'attached' });
+  await waitForForm(page);
   assert.equal(await page.isVisible('#storage-error'), false);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-}
-
-async function download(page, selector) {
-  const [file] = await Promise.all([page.waitForEvent('download'), page.click(selector)]);
-  assert.match(file.suggestedFilename(), /^test-[a-f0-9]{8}\.pdf$/);
-  return readFileSync(await file.path());
 }
 
 async function checkHelpGap(page) {

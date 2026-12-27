@@ -1,25 +1,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { compileFunction } = require('node:vm');
+const { address, PDFDocument, PDFName, fixture, ready, download } = require('./browser-helpers.cjs');
 const { chromium, webkit, firefox } = require('playwright');
-
-const address = 'http://localhost:4173/';
-const script = readFileSync(join(__dirname, '../vendor/pdf-lib.min.js'), 'utf8');
-const { PDFDocument, PDFName } = compileFunction(script + '\nreturn PDFLib')();
-
-async function fixture(pages) {
-  const pdf = await PDFDocument.create();
-  for (let i = 0; i < pages; i++) pdf.addPage().drawText('Page ' + (i + 1));
-  return { name: 'same.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) };
-}
-
-async function ready(page) {
-  await page.waitForSelector('html:not(.starting) form[aria-busy=false]', { state: 'attached' });
-}
 
 async function open(context) {
   const page = await context.newPage();
@@ -30,8 +15,7 @@ async function open(context) {
 
 async function saveCopy(page, text) {
   await page.fill('#mark', text);
-  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#action')]);
-  return readFileSync(await file.path());
+  return download(page, '#action');
 }
 
 async function select(page, file) {
@@ -137,8 +121,7 @@ async function checkLanguages(browser) {
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   await page.click('#language');
   await page.waitForURL(address + 'ru/?from=test#help');
-  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
-  assert.deepEqual(readFileSync(await file.path()), bytes);
+  assert.deepEqual(await download(page), bytes);
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -309,8 +292,7 @@ async function checkForm(browser) {
   await page.reload();
   await ready(page);
   assert.deepEqual(await page.evaluate(() => window.reads), ['state']);
-  const [again] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
-  assert.deepEqual(readFileSync(await again.path()), original);
+  assert.deepEqual(await download(page), original);
   assert.deepEqual(await page.evaluate(() => window.reads), ['state', 'copy']);
 
   await page.click('#language');

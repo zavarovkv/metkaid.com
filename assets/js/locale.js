@@ -1,6 +1,6 @@
 'use strict';
 
-const i18n = (() => {
+function localeMessages(labels) {
   const en = {
     scrollHeading: 'Scroll heading to top',
     storageError: 'Changes could not be saved in this browser. Download your copy before leaving.',
@@ -136,11 +136,17 @@ const i18n = (() => {
   };
 
   // The generated Russian page keeps the English labels for in-place navigation.
-  const labels = document.querySelectorAll('[data-i18n]');
   for (const node of labels) {
     const { i18n: key, attr } = node.dataset;
     en[key] = node.dataset.en ?? (attr ? node.getAttribute(attr) : node.textContent);
   }
+
+  return { en, ru };
+}
+
+const i18n = (() => {
+  const labels = document.querySelectorAll('[data-i18n]');
+  const { en, ru } = localeMessages(labels);
 
   function text(key, values = {}) {
     const catalog = document.documentElement.lang === 'ru' ? ru : en;

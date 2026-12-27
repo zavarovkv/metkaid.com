@@ -143,10 +143,11 @@ node scripts/check-regressions.cjs
 node scripts/check-seo.cjs
 ```
 
-The English page [index.html](../index.html) is the source template. After changing it
-or the Russian strings in [locale.js](../assets/js/locale.js), run `node scripts/render-ru.cjs`
-with Playwright and Chromium installed as above. Commit the generated [ru/index.html](../ru/index.html)
-so static hosts can serve the translated page directly.
+The English page [index.html](../index.html) is the source template. After editing HTML,
+CSS or JavaScript, run `node scripts/render-ru.cjs` with Playwright and Chromium installed.
+It checks both catalogs and their placeholders, versions local scripts and stylesheets,
+and generates [ru/index.html](../ru/index.html). Commit both pages. The client, PDF processor,
+worker and PDF library share a cache key so they always update together.
 
 The first suite checks the interface in Chromium and verifies that the Russian page
 is up to date. The second covers navigation, concurrent tabs and stale downloads in

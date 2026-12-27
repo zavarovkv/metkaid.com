@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import versionAssets from '../scripts/versions.cjs';
 
 function read(path) {
   return readFileSync(new URL('../' + path, import.meta.url));
@@ -17,3 +18,8 @@ for (const name of ['beauty-css', 'pdf-lib', 'inter']) {
     assert.ok(read('vendor/' + name + '.LICENSE').length);
   });
 }
+
+test('asset versions are current in the source page', () => {
+  const html = read('index.html').toString();
+  assert.equal(versionAssets(html), html, 'Run node scripts/render-ru.cjs');
+});
