@@ -95,7 +95,7 @@ main .heading-scroll:is(:link, :visited, :hover, :active) {
   padding: 0;
 }
 .heading-scroll.heading-shortcut-focus:focus-visible { outline: none; }
-svg {
+svg:where(:not(.beauty-file-outline)) {
   inline-size: 1.2rem;
   block-size: 1.2rem;
   flex: none;
@@ -172,94 +172,23 @@ svg {
 #mark-hint { margin: var(--note-gap) 0 0; }
 #file-status { color: var(--beauty-text); font-weight: var(--beauty-link-weight); }
 #file-status:not(:empty)::before { content: " · "; color: var(--beauty-muted); }
-.upload {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: .75rem;
-  min-block-size: 7rem;
-  padding: .5rem;
-  border-radius: .875rem;
-}
-.upload.filled {
+#drop.filled {
   min-block-size: 5.5rem;
   justify-content: flex-start;
   padding-block: .375rem;
   padding-inline-start: 1.25rem;
-  background: var(--beauty-surface);
 }
-#drop:not(.filled) {
-  background: color-mix(in srgb, var(--beauty-heading) 2%, var(--beauty-background));
-}
-#empty { text-align: center; }
-/* Keep the native file chooser and its animated outline on the same bounds. */
-#file {
-  position: absolute;
-  inset: 0;
-  block-size: 100%;
-  inline-size: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-  z-index: 1;
-}
+#drop.filled:not([data-dragging]) { background: var(--beauty-surface); }
+.filled:not([data-dragging]) > .beauty-file-outline { display: none; }
 #file:disabled { cursor: progress; }
-.picker {
-  display: block;
-  margin: 0;
-  color: var(--beauty-heading);
-  font-size: var(--beauty-reading-size);
-  line-height: 1.4;
-  font-weight: var(--beauty-link-weight);
-}
 .picker [data-i18n="select"], .picker [data-i18n="release"] { display: none; }
 @media (max-width: 29rem), (hover: none) and (pointer: coarse) {
   .picker [data-i18n="select"] { display: inline; }
   .picker [data-i18n="drop"] { display: none; }
 }
-.upload small { display: block; margin-block-start: .25rem; }
-.drop-outline {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  stroke: var(--beauty-control-border);
-  stroke-width: 1.25;
-  stroke-linecap: butt;
-  stroke-dasharray: 6 4;
-}
-.filled:not(.over) > .drop-outline { display: none; }
-@media (hover: hover) {
-  #drop:where(:not(.filled)):has(#file:where(:enabled):hover) {
-    background: color-mix(in srgb, var(--beauty-hover) 4%, var(--beauty-background));
-  }
-  #drop:has(#file:enabled:hover) .drop-outline { stroke: var(--beauty-hover); }
-}
-#drop:has(#file:focus-visible) {
-  outline: var(--beauty-focus-outline);
-  outline-offset: var(--beauty-focus-offset);
-}
-#drop:is(.over, :has(#file:active)) {
-  background: color-mix(in srgb, var(--beauty-hover) 8%, var(--beauty-background));
-}
-.over > .drop-outline { stroke: var(--beauty-hover); stroke-width: 2; }
-.over .picker span { display: none; }
-.over .picker [data-i18n="release"] { display: inline; }
-@media (prefers-reduced-motion: no-preference) {
-  .upload { transition: background-color .18s ease; }
-  .drop-outline { transition: stroke .16s ease, stroke-width .16s ease; }
-  .drop-outline rect { animation: trace 1s linear infinite; }
-  .picker { transition: transform .15s ease; }
-  #file:active + .picker { transform: scale(.98); }
-}
-/* One complete dash and gap per cycle, with no jump at the loop boundary. */
-@keyframes trace { to { stroke-dashoffset: -10; } }
-@media (forced-colors: active) {
-  .drop-outline { stroke: ButtonText; }
-}
+[data-dragging] .picker span { display: none; }
+[data-dragging] .picker [data-i18n="release"] { display: inline; }
+#selection small { display: block; margin-block-start: .25rem; }
 #selection { display: flex; flex: 1; align-items: center; gap: .75rem; min-inline-size: 0; font-size: 1rem; }
 .file-info { min-inline-size: 0; }
 #filename {
@@ -408,7 +337,6 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   body > header { margin-block-end: 1.5rem; }
   main { --form-gap: 1.25rem; }
   hgroup { margin-block-end: 1rem; }
-  .upload { min-block-size: 6rem; }
   #mark-result { gap: .5rem; }
 }
 @media (max-width: 370px) {

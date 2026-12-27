@@ -195,17 +195,18 @@ and the [Open Graph protocol](https://ogp.me/).
 
 ## Styles
 
-[Beauty.css](https://github.com/zavarovkv/beauty-css) supplies the typography, forms and tables.
-Load the local stylesheet before any page-specific styles.
+[Beauty.css](https://github.com/zavarovkv/beauty-css) supplies the typography, forms, tables and file picker.
+Load both local stylesheets before any page-specific styles.
 
 ```html
 <link rel="stylesheet" href="/assets/css/beauty.css">
+<link rel="stylesheet" href="/assets/css/beauty-file-picker.css">
 ```
 
 To update Beauty, pick an upstream commit and copy `dist/beauty.min.css` to
-`assets/css/beauty.css` and `LICENSE` to `vendor/beauty-css.LICENSE`. Check the CSS
-against the SHA-256 in the upstream `dist/manifest.json`, then record the revision,
-version and checksum in [vendor/beauty-css.json](../vendor/beauty-css.json).
+`assets/css/beauty.css`, `dist/beauty.file-picker.min.css` to `assets/css/beauty-file-picker.css`
+and `LICENSE` to `vendor/beauty-css.LICENSE`. Verify both stylesheets against the SHA-256
+values in the upstream `dist/manifest.json`, then record the revision, version and checksums in [vendor/beauty-css.json](../vendor/beauty-css.json).
 
 MetkaID uses the same Inter faces as Hugo Mini for Latin and Cyrillic. The local font
 files, source revision and checksums are listed in [vendor/inter.json](../vendor/inter.json).

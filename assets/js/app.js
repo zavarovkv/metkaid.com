@@ -317,14 +317,14 @@
     });
   }
   drop.ondragover = event => {
-    if (event.dataTransfer.types.includes('Files')) drop.classList.add('over');
+    if (event.dataTransfer.types.includes('Files')) drop.setAttribute('data-dragging', '');
   };
   drop.ondragleave = event => {
-    if (!drop.contains(event.relatedTarget)) drop.classList.remove('over');
+    if (!drop.contains(event.relatedTarget)) drop.removeAttribute('data-dragging');
   };
   drop.ondrop = event => {
     event.preventDefault();
-    drop.classList.remove('over');
+    drop.removeAttribute('data-dragging');
     choose(event.dataTransfer.files);
   };
 

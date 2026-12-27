@@ -1,7 +1,9 @@
 {
   "repository": "https://github.com/zavarovkv/beauty-css",
-  "revision": "38af8960db93e8b590780e55324ab6d1672a8ecb",
+  "revision": "326db067055826ea02f560f311196309dc0a9155",
   "version": "0.5.0",
-  "file": "assets/css/beauty.css",
-  "sha256": "25730e91387a051b1cf5a16e0a1eccf5429fc8ed837cee7e9ab3e81b1003f759"
+  "sha256": {
+    "assets/css/beauty.css": "25730e91387a051b1cf5a16e0a1eccf5429fc8ed837cee7e9ab3e81b1003f759",
+    "assets/css/beauty-file-picker.css": "4ba1f2ff5f3edc6135c335bdb7af5f8fdac701bbab867a0cf8151e9a26b5559c"
+  }
 }

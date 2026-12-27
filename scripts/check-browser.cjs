@@ -142,7 +142,7 @@ async function checkFocus(page) {
 
 async function checkMovingOutline(page) {
   const drop = page.locator('#drop');
-  const outline = drop.locator('.drop-outline');
+  const outline = drop.locator('.beauty-file-outline');
   assert.deepEqual(await outline.boundingBox(), await drop.boundingBox());
   const offset = await outline.locator('rect').evaluate(node => {
     const style = getComputedStyle(node);
@@ -151,7 +151,7 @@ async function checkMovingOutline(page) {
   });
   assert.notEqual(offset, null);
   await page.waitForFunction(initial => {
-    const rect = document.querySelector('#drop .drop-outline rect');
+    const rect = document.querySelector('#drop .beauty-file-outline rect');
     return getComputedStyle(rect).strokeDashoffset !== initial;
   }, offset, { timeout: 2000 });
 }
@@ -162,9 +162,10 @@ async function checkPicker(browser) {
   await ready(page);
   const picker = page.locator('.picker');
   const file = page.locator('#file');
-  const frame = page.locator('#drop .drop-outline rect');
+  const frame = page.locator('#drop .beauty-file-outline rect');
   const animation = node => getComputedStyle(node).animationName;
   assert.equal(await picker.innerText(), 'Выберите или перетащите PDF');
+  assert.equal(await picker.evaluate(node => getComputedStyle(node).fontWeight), '300');
   await checkMovingOutline(page);
   await file.hover();
   await checkMovingOutline(page);
@@ -197,7 +198,7 @@ async function checkPicker(browser) {
   assert.equal(await page.isVisible('#mark'), true);
   assert.equal(await page.isVisible('#action'), true);
   assert.equal(await page.textContent('#filename'), pdf.name);
-  assert.equal(await page.locator('#drop.over').count(), 0);
+  assert.equal(await page.locator('#drop[data-dragging]').count(), 0);
   assert.equal(await frame.isVisible(), false);
 
   await page.fill('#mark', 'A-42');
@@ -317,7 +318,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.textContent('#hint'), 'Up to 100 MB. Your PDF stays on this device.');
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme);
   assert.deepEqual(await page.locator('link[rel=stylesheet]').evaluateAll(nodes => nodes.map(n => n.getAttribute('href').split('?')[0])),
-    ['assets/css/beauty.css', 'assets/css/metka.css']);
+    ['assets/css/beauty.css', 'assets/css/beauty-file-picker.css', 'assets/css/metka.css']);
   const icon = await page.getAttribute('link[rel=icon]', 'href');
   assert.equal(icon, 'assets/img/mark.svg');
   assert.equal(await page.getAttribute('.brand img', 'src'), icon);
