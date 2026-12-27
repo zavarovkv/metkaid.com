@@ -212,11 +212,32 @@ function createPDFProcessor({
       return token.replace(/#([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
     }
 
+    // Consume a complete operand so nested values cannot become operators or image keys.
+    function nextObject(filter = false) {
+      const token = next();
+      if (token === ']' || token === '>>') invalid();
+      if (token !== '[' && token !== '<<') return token;
+
+      const closing = [token === '[' ? ']' : '>>'];
+      let first;
+      while (closing.length) {
+        const part = next();
+        if (part === null) invalid();
+        first ??= part;
+        if (part === '[' || part === '<<') closing.push(part === '[' ? ']' : '>>');
+        else if ((part === ']' || part === '>>') && closing.pop() !== part) invalid();
+      }
+      // The first decoder determines the end marker of the encoded bytes.
+      return filter && token === '[' ? first : token;
+    }
+
     function skipImage() {
       const fields = new Map();
       for (let key = next(); key !== 'ID'; key = next()) {
-        if (!key) invalid();
-        fields.set(key, next());
+        if (!key?.startsWith('/')) invalid();
+        const value = nextObject(key === '/F' || key === '/Filter');
+        if (value === null || value === 'ID') invalid();
+        fields.set(key, value);
       }
       if (!space.test(source[pos])) invalid();
       pos += source.startsWith('\r\n', pos) ? 2 : 1;
@@ -254,27 +275,22 @@ function createPDFProcessor({
       if (end.exec(source)) invalid();
     }
 
-    return { next, skipImage, invalid };
+    return { next, nextObject, skipImage };
   }
 
   // Only top-level DP and Do operators matter. Text, comments, dictionaries
   // and image bytes may contain identical sequences with unrelated meanings.
   function scanContent(data, source, onPoint, onForm, operand) {
-    const { next, skipImage, invalid } = contentTokens(data, source);
-    const closing = [];
-    for (let token = next(); token !== null; token = next()) {
-      if (token === '[' || token === '<<') closing.push(token === '[' ? ']' : '>>');
-      else if (token === ']' || token === '>>') {
-        if (closing.pop() !== token) invalid();
-      } else if (!closing.length && token === 'BI') skipImage();
-      else if (!closing.length && token === '/' + namespace) {
+    const { next, nextObject, skipImage } = contentTokens(data, source);
+    for (let token = nextObject(); token !== null; token = nextObject()) {
+      if (token === 'BI') skipImage();
+      else if (token === '/' + namespace) {
         onPoint(pointRecord(next));
         operand = null;
         continue;
-      } else if (!closing.length && token === 'Do' && operand) onForm(operand);
-      operand = !closing.length && token.startsWith('/') ? token : null;
+      } else if (token === 'Do' && operand) onForm(operand);
+      operand = token.startsWith('/') ? token : null;
     }
-    if (closing.length) invalid();
     return operand;
   }
 

@@ -423,6 +423,8 @@ test('separate inline images on a page with an embedded form have independent en
   const page = doc.addPage();
   page.drawPage(form);
   const images = [
+    'BI /W 1 /H 1 /BPC 8 /CS /RGB /D [0 1 0 1 0 1] ID abc EI',
+    'BI /W 1 /H 1 /BPC 8 /CS /RGB /F [/AHx] /DP [<< >>] ID FF0000> EI',
     'BI /W 1 /H 1 /BPC 8 /CS /RGB /F /AHx ID FF0000> EI',
     'BI /W 1 /H 1 /BPC 8 /CS /RGB /F /A85 ID !!!!~> EI',
   ];
@@ -430,4 +432,12 @@ test('separate inline images on a page with an embedded form have independent en
   const bytes = await doc.save();
   assert.equal((await inspect(bytes)).status, 'unmarked');
   assert.equal((await inspect((await mark(bytes)).bytes)).mark, label);
+});
+
+test('malformed inline image parameters stop inspection and marking', async () => {
+  for (const fields of ['/D [0 1 >>', '/DP << /Columns 1', '/W']) {
+    const bytes = await withContent('BI ' + fields + ' ID abc EI ' + point);
+    await assert.rejects(inspect(bytes), { message: 'invalidMark' });
+    await assert.rejects(mark(bytes), { message: 'invalidMark' });
+  }
 });
