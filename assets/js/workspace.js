@@ -196,15 +196,15 @@ const workspace = (() => {
       store.get('state').onsuccess = event => {
         try {
           const previous = event.target.result || { revision: 0, epoch: 0, files: {} };
+          if (previous.epoch !== expectedEpoch) throw new Error('changed');
+          // A stale tab must not clear a newer file.
+          if (previous.revision !== revision && change !== 'select') throw new Error('changed');
           snapshot.epoch = previous.epoch;
           snapshot.revision = previous.revision + 1;
           if (change === 'reset') {
             store.clear();
             snapshot.epoch++;
           } else {
-            if (previous.epoch !== expectedEpoch) throw new Error('changed');
-            // A fresh selection replaces the whole workspace, including either legacy slot.
-            if (previous.revision !== revision && change !== 'select') throw new Error('changed');
             if (result && !matches(result, mode, files[mode])) throw new Error('changed');
             for (const slot of modes) writePayload(store, slot, previous.files[slot], files[slot]);
             writePayload(store, 'copy', previous.result?.copy, copy);

@@ -56,16 +56,16 @@
   <link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
   <script src="assets/js/preferences.js?v=34cc763b"></script>
   <link rel="stylesheet" href="assets/css/beauty.css?v=ca48c754">
-  <link rel="stylesheet" href="assets/css/metka.css?v=3c3d1123">
-  <script defer src="assets/js/locale.js?v=f008d3b9"></script>
+  <link rel="stylesheet" href="assets/css/metka.css?v=ec20b0ee">
+  <script defer src="assets/js/locale.js?v=e228025d"></script>
   <script defer src="assets/js/menu.js"></script>
   <script defer src="assets/js/headings.js?v=194959ba"></script>
-  <script defer src="assets/js/workspace.js?v=1c338e36"></script>
+  <script defer src="assets/js/workspace.js?v=774f6a8e"></script>
   <script defer src="assets/js/pdf.js?v=f0acf6cc"></script>
   <script defer src="assets/js/client.js?v=abff5b6c"></script>
   <script defer src="assets/js/filename.js"></script>
   <script defer src="assets/js/analytics.js" data-optional></script>
-  <script defer src="assets/js/app.js?v=1143b261"></script>
+  <script defer src="assets/js/app.js?v=8f2c77c9"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -115,13 +115,12 @@
           <span id="hint" data-i18n="onePDF" hidden>One file</span>
         </div>
         <div id="selection" hidden>
-          <svg class="file-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
           <div class="file-info">
             <strong id="filename" dir="auto"></strong>
             <button type="button" class="plain" id="name-toggle" aria-controls="filename" aria-expanded="false" hidden></button>
             <small class="beauty-note"><span id="filesize"></span><span id="file-status" role="status"></span></small>
           </div>
-          <button type="button" class="plain icon-action" id="remove" aria-label="Remove file"
+          <button type="button" class="plain icon-action" id="remove" aria-label="Remove file and clear data"
             data-i18n="remove" data-attr="aria-label" aria-describedby="filename filesize">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
           </button>
@@ -138,7 +137,7 @@
       </div>
 
       <section id="result" data-nosnippet aria-labelledby="outcome" aria-live="polite" tabindex="-1" hidden>
-        <h2 id="outcome"></h2>
+        <h2 id="outcome"><span id="outcome-text"></span><svg id="result-check" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></h2>
         <div id="mark-result" hidden>
           <bdi id="mark-text"></bdi>
           <button type="button" class="plain icon-action" id="copy" aria-label="Copy mark" data-i18n="copy" data-attr="aria-label">
@@ -159,13 +158,8 @@
         <button id="action" class="primary" type="submit" hidden>
           <svg aria-hidden="true"><use href="#down"/></svg><span data-i18n="markAction">Download marked PDF</span>
         </button>
-        <button type="button" id="again" class="primary" data-i18n="another" hidden>Choose another PDF</button>
         <button type="button" class="primary" id="download" hidden>
           <svg aria-hidden="true"><use href="#down"/></svg><span data-i18n="download">Download again</span>
-        </button>
-        <button type="button" id="clear" class="plain" data-i18n="clear" data-attr="aria-label" aria-label="Clear workspace" disabled hidden>
-          <span data-i18n="clear">Clear workspace</span>
-          <span data-i18n="clearShort" aria-hidden="true">Clear</span>
         </button>
       </div>
     </form>

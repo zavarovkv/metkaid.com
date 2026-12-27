@@ -260,8 +260,6 @@ svg {
 @media (forced-colors: active) {
   .drop-outline { stroke: ButtonText; }
 }
-.file-check { display: none; color: var(--beauty-success); stroke-width: 2.5; }
-.checked .file-check { display: block; }
 #selection { display: flex; flex: 1; align-items: center; gap: .75rem; min-inline-size: 0; font-size: 1rem; }
 .file-info { min-inline-size: 0; }
 #filename {
@@ -341,25 +339,21 @@ svg {
   [aria-busy="true"] #action::before { animation: spin .75s linear infinite; }
 }
 @keyframes spin { to { transform: rotate(1turn); } }
-.actions, .footer-bar, .footer-controls {
+.footer-bar, .footer-controls {
   display: flex;
   align-items: center;
 }
 .workspace-tools { display: grid; }
-.actions:not(:has(> :not([hidden]))) { display: none; }
-.actions { gap: 1.5rem; margin-block-start: var(--form-gap); container-type: inline-size; }
-#clear {
-  flex: none;
-  min-inline-size: 2.75rem;
-  font-size: .875rem;
-  color: var(--beauty-link);
-  text-decoration: underline var(--beauty-link-decoration-color) var(--beauty-link-thickness);
-  text-underline-offset: var(--beauty-link-offset);
-}
-#clear:is(:hover, :focus-visible) { color: var(--beauty-hover); text-decoration-color: var(--beauty-link-decoration-hover); }
-#clear [aria-hidden] { display: none; }
+.actions:has(> button:not([hidden])) { margin-block-start: var(--form-gap); }
 #error, #storage-error { color: var(--beauty-danger); }
-#outcome { line-height: var(--beauty-line-height); letter-spacing: normal; }
+#outcome {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  line-height: var(--beauty-line-height);
+  letter-spacing: normal;
+}
+#result-check { color: var(--beauty-success); stroke-width: 2.5; }
 #mark-result {
   display: flex;
   align-items: center;
@@ -416,25 +410,9 @@ body > footer { margin-block-start: 5rem; border: 0; padding-block: 0 1.5rem; }
   hgroup { margin-block-end: 1rem; }
   .upload { min-block-size: 6rem; }
   #mark-result { gap: .5rem; }
-  .actions { gap: 1rem; }
-}
-@media (max-width: 29rem) {
-  .actions { gap: .75rem; }
-  #clear [data-i18n="clear"] { display: none; }
-  #clear [aria-hidden] { display: inline; }
-}
-/* Use the space left after the scrollbar for the actions. */
-@container (max-width: 21.5rem) {
-  .primary { padding-inline: 1.5rem; }
-}
-@container (max-width: 20.75rem) {
-  .primary { padding-inline: 1.25rem; font-size: .9375rem; }
-  .primary svg, [aria-busy="true"] #action::before { display: none; }
-}
-@container (max-width: 18.75rem) {
-  .primary { padding-inline: clamp(.5rem, 50cqi - 7.875rem, 1.25rem); }
 }
 @media (max-width: 370px) {
+  .primary { padding-inline: 1.25rem; }
   .beauty-nav-end { gap: .75rem; }
   #selection { gap: .25rem; }
 }

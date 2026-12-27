@@ -9,7 +9,6 @@
   const mark = get('mark');
   const result = get('result');
   const download = get('download');
-  const clear = get('clear');
   const limits = { limit: pdfLimits.bytes / 1048576, length: pdfLimits.markLength };
   const t = i18n.text;
   let state = workspace.empty();
@@ -33,7 +32,6 @@
   function renderFile() {
     const file = selected();
     drop.classList.toggle('filled', Boolean(file));
-    drop.classList.toggle('checked', ['created', 'marked'].includes(state.result?.status));
     get('empty').hidden = Boolean(file);
     get('selection').hidden = !file;
     filenameView(file?.name || '');
@@ -80,16 +78,9 @@
     count.textContent = length + ' / ' + limits.length;
   }
 
-  function updateClear() {
-    const hasData = state.text || state.files.mark || state.files.inspect || storageProblem || notice;
-    clear.hidden = !hasData;
-    clear.disabled = busy || !hasData;
-  }
-
   async function save(change = 'all') {
     const current = state;
     const file = selected();
-    updateClear();
     try {
       await workspace.save(state, change);
       if (state !== current) return;
@@ -103,14 +94,12 @@
       if (reason.message === 'changed') return restore('changed');
       storageProblem = change === 'reset' ? 'clearError' : 'storageError';
     }
-    updateClear();
     renderMessages();
   }
 
   function setBusy(value) {
     busy = value;
     for (const control of form.elements) control.disabled = busy;
-    updateClear();
     mark.disabled = action.disabled = busy || !canMark();
     form.setAttribute('aria-busy', busy);
     if (busy) action.setAttribute('aria-label', t('process'));
@@ -153,11 +142,11 @@
     copyFeedback();
     result.hidden = !data;
     get('editor').hidden = action.hidden = !canMark();
-    get('again').hidden = !(selected()?.issue || (data && !data.copy));
     get('mark-text').textContent = data?.mark || '';
     download.hidden = !data?.copy;
     get('mark-result').hidden = !data?.mark;
-    get('outcome').textContent = data ? t(data.status) : '';
+    get('outcome-text').textContent = data ? t(data.status) : '';
+    get('result-check').toggleAttribute('hidden', !['created', 'marked'].includes(data?.status));
     if (!data) get('detail').textContent = '';
   }
 
@@ -177,11 +166,9 @@
 
   function resetFile(file = null) {
     revokeDownload();
-    // Preserve only the user's draft, never a mark detected in someone else's PDF.
-    const text = state.result?.copy ? state.result.mark : state.text;
     state = workspace.empty();
     state.files.mark = file;
-    mark.value = state.text = text;
+    form.reset();
     error();
     render();
   }
@@ -318,21 +305,11 @@
   input.onchange = () => choose(input.files);
   get('remove').onclick = () => {
     resetFile();
-    save();
+    save('reset');
     input.focus();
   };
   download.onclick = downloadCopy;
   get('copy').onclick = copyMark;
-  get('again').onclick = () => input.click();
-  clear.onclick = () => {
-    revokeDownload();
-    state = workspace.empty();
-    form.reset();
-    error();
-    render();
-    save('reset');
-    input.focus();
-  };
 
   for (const type of ['dragover', 'drop']) {
     window.addEventListener(type, event => {

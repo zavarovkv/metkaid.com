@@ -224,24 +224,13 @@ async function checkPicker(browser) {
 }
 
 async function checkActions(page) {
-  const row = await page.locator('.actions').evaluate(actions => {
-    const primary = actions.querySelector('.primary:not([hidden])');
-    const clear = actions.querySelector('#clear');
-    const a = primary.getBoundingClientRect();
-    const b = clear.getBoundingClientRect();
-    return {
-      gap: b.left - a.right,
-      offset: (a.top + a.bottom - b.top - b.bottom) / 2,
-      inside: b.right <= actions.getBoundingClientRect().right + 1,
-      height: a.height,
-      target: Math.min(b.width, b.height),
-      available: actions.clientWidth,
-      padding: parseFloat(getComputedStyle(primary).paddingInlineStart),
-    };
-  });
-  assert.ok(row.inside && row.gap >= 12 && Math.abs(row.offset) < 1, JSON.stringify(row));
-  assert.ok(row.height <= 48 && row.target >= 44, JSON.stringify(row));
-  if (row.available >= 335) assert.ok(row.padding >= 24, JSON.stringify(row));
+  const buttons = page.locator('.actions button:visible');
+  await checkHelpGap(page);
+  assert.equal(await buttons.count(), 1);
+  const box = await buttons.boundingBox();
+  const form = await page.locator('#document-form').boundingBox();
+  assert.equal(box.x, form.x);
+  assert.ok(box.width <= form.width && box.height >= 44 && box.height <= 48);
 }
 
 async function checkNavigation(page, width) {
@@ -388,7 +377,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.evaluate(() => document.activeElement.id), 'remove');
   await page.keyboard.press('Space');
   const chooserOpened = page.waitForEvent('filechooser');
-  assert.equal(await page.inputValue('#mark'), mark);
+  assert.equal(await page.inputValue('#mark'), '');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
   await page.keyboard.press('Enter');
   const chooser = await chooserOpened;
@@ -408,8 +397,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.isVisible('#empty'), true);
   assert.equal(await page.isVisible('#editor'), false);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'file');
-  assert.equal(await page.inputValue('#mark'), mark);
-  await page.click('#clear');
+  assert.equal(await page.inputValue('#mark'), '');
   assert.deepEqual(await positions(page), empty);
   await page.setInputFiles('#file', source);
   await ready(page);
@@ -419,7 +407,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.locator('#filename').evaluate(node =>
     node.clientHeight <= parseFloat(getComputedStyle(node).lineHeight) + 1), true);
   assert.ok(selection.x + selection.width <= drop.x + drop.width);
-  assert.equal(await page.getAttribute('#remove', 'aria-label'), 'Remove file');
+  assert.equal(await page.getAttribute('#remove', 'aria-label'), 'Remove file and clear data');
   assert.equal(await page.locator('#selection :is(button, label, a):visible').count(), 1);
   assert.deepEqual(await positions(page), selected);
   assert.equal(await page.isVisible('#mark-hint'), true);
@@ -432,14 +420,16 @@ async function check(browser, width, colorScheme) {
   await ready(page);
   assert.equal(await page.inputValue('#mark'), mark);
   assert.equal(await page.textContent('#filename'), source.name);
+  const before = await page.locator('#filename').boundingBox();
   const bytes = await download(page, '#action');
   await checkActions(page);
   assert.equal(await page.textContent('#mark-text'), mark);
-  assert.equal(await page.isVisible('.file-check'), true);
+  assert.equal(await page.isVisible('#outcome #result-check'), true);
   assert.equal(await page.isVisible('#selection'), true);
   assert.equal(await page.isVisible('#filename'), true);
   assert.equal(await page.textContent('#filename'), source.name);
   assert.equal(await page.isVisible('#mark'), false);
+  assert.equal((await page.locator('#filename').boundingBox()).x, before.x);
   const closeButton = await page.locator('#remove').boundingBox();
   const copyButton = await page.locator('#copy').boundingBox();
   assert.equal(closeButton.x, copyButton.x);
@@ -453,23 +443,23 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.isVisible('#remove'), true);
   assert.deepEqual(await download(page, '#download'), bytes);
   assert.deepEqual(await page.evaluate(() => window.shifts), []);
-  assert.equal(await page.isVisible('#again'), false);
+  assert.equal(await page.locator('#again, #clear').count(), 0);
   assert.equal(await page.isVisible('#action'), false);
   await page.click('#remove');
   assert.equal(await page.isVisible('#empty'), true);
   assert.equal(await page.isVisible('#result'), false);
   assert.equal(await page.getAttribute('#download', 'href'), null);
-  assert.equal(await page.inputValue('#mark'), mark);
+  assert.equal(await page.inputValue('#mark'), '');
   await page.reload();
   await ready(page);
   assert.equal(await page.isVisible('#empty'), true);
   assert.equal(await page.isVisible('#result'), false);
-  assert.equal(await page.inputValue('#mark'), mark);
+  assert.equal(await page.inputValue('#mark'), '');
   const draft = 'different@example.org';
   await page.setInputFiles('#file', source);
   await ready(page);
   assert.equal(await page.textContent('#file-status'), 'No mark found');
-  assert.equal(await page.isVisible('.file-check'), false);
+  assert.equal(await page.isVisible('#outcome #result-check'), false);
   assert.equal(await page.isVisible('#copy'), false);
   await page.fill('#mark', draft);
   await page.click('#remove');
@@ -481,21 +471,24 @@ async function check(browser, width, colorScheme) {
   await page.reload();
   await ready(page);
   assert.equal(await page.textContent('#outcome'), 'Mark found');
-  assert.equal(await page.isVisible('.file-check'), true);
+  assert.equal(await page.isVisible('#outcome #result-check'), true);
   assert.equal(await page.isVisible('#selection'), true);
   assert.equal(await page.textContent('#filename'), source.name);
   assert.equal(await page.textContent('#mark-text'), mark);
   assert.equal(await page.isVisible('#download'), false);
   await page.click('#language');
   assert.equal(await page.textContent('#outcome'), 'Метка найдена');
-  await checkActions(page);
+  assert.equal(await page.isVisible('.actions'), false);
+  assert.equal(await page.locator('#selection svg:visible').count(), 1);
+  assert.equal((await page.locator('#filename').boundingBox()).x, before.x);
+  await checkHelpGap(page);
   assert.equal(await page.textContent('#mark-text'), mark);
   await page.click('#remove');
   assert.equal(await page.isVisible('#result'), false);
   await page.setInputFiles('#file', source);
   await ready(page);
-  assert.equal(await page.inputValue('#mark'), draft);
-  await page.click('#clear');
+  assert.equal(await page.inputValue('#mark'), '');
+  await page.click('#remove');
   await page.reload();
   await ready(page);
   assert.equal(await page.isVisible('#empty'), true);

@@ -79,8 +79,8 @@ Combining pages from two separately issued copies marked `A-42` produces
 IndexedDB holds one current workspace per browser profile and site address. It includes
 the selected PDF, draft text and current result, including a downloadable copy
 when available. Reloading restores the result without repeating the download.
-**Download again** retrieves the same bytes. **Choose another PDF** opens the
-file picker directly. Selecting a new PDF replaces the previous file and result.
+**Download again** retrieves the same bytes. You can also drop a new PDF
+on the file area to replace the current file and result.
 
 Each result belongs to one source ID. A stale tab cannot overwrite a newer
 result with a draft. Clearing the workspace also resets other open tabs.
@@ -88,9 +88,8 @@ Older workspaces keep their active file and draft. The app checks older drafts
 and unmarked results once before offering to mark the PDF. It never offers a
 download that cannot be matched to the saved source.
 
-Use **×** beside the filename to remove that PDF and its result while keeping the
-mark you entered. Checking a PDF never replaces your draft with a detected mark.
-Use **Clear workspace** to remove the current workspace, particularly on shared devices.
+Use **×** beside the filename to clear the file, mark, draft and saved result
+and return to the file picker. Each new PDF starts with a blank mark field.
 Downloaded files are independent. The theme is stored in localStorage and survives
 clearing the workspace. Only direct `file:` access also stores the language there.
 A pending edit can be recovered once from sessionStorage

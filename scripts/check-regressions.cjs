@@ -170,7 +170,8 @@ async function checkPageChanges(browser) {
 
   assert.equal(await page.isVisible('#editor'), false);
   assert.equal(await page.isVisible('#action'), false);
-  assert.equal(await page.isVisible('#again'), true);
+  assert.equal(await page.isVisible('#result-check'), false);
+  assert.equal(await page.isVisible('#remove'), true);
   assert.equal(await page.isVisible('#download'), false);
   await context.close();
 }
@@ -200,7 +201,7 @@ async function checkReadOnlyResults(browser) {
   await select(page, { ...source, buffer: Buffer.from(await mixed.save()) });
   assert.equal(await page.innerText('#outcome'), 'Conflicting marks');
   assert.equal(await page.textContent('#mark-text'), '');
-  for (const selector of ['#mark', '#copy', '#action', '#download']) {
+  for (const selector of ['#mark', '#copy', '#action', '#download', '#result-check']) {
     assert.equal(await page.isVisible(selector), false);
   }
   await page.close();
@@ -228,7 +229,7 @@ async function checkTabs(browser) {
   await first.click('#remove');
   await first.waitForSelector('#storage-error');
   assert.equal(await first.textContent('#mark-text'), 'beta');
-  await second.click('#clear');
+  await second.click('#remove');
   await first.waitForSelector('#empty');
   assert.equal(await first.isVisible('#download'), false);
   assert.equal(await first.textContent('#mark-text'), '');
@@ -273,7 +274,7 @@ async function checkForm(browser) {
 
   const longName = 'Monthly report '.repeat(11) + 'version-2026.pdf';
   await select(page, { ...source, name: longName });
-  assert.equal(await page.isVisible('.file-check'), false);
+  assert.equal(await page.isVisible('#result-check'), false);
   assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint');
   assert.match(await page.innerText('#name-toggle'), /2026\.pdf$/);
   await page.locator('#name-toggle').press('Enter');
@@ -348,7 +349,7 @@ async function checkForm(browser) {
   await page.reload();
   await ready(page);
   assert.equal(await page.textContent('#error'), message);
-  assert.equal(await page.isVisible('.file-check'), false);
+  assert.equal(await page.isVisible('#result-check'), false);
   await context.close();
 }
 
@@ -426,9 +427,9 @@ async function checkAnalytics(browser) {
   await page.reload();
   await ready(page);
   await goals();
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#again')]);
-  await chooser.setFiles(pdf);
-  await ready(page);
+  await page.click('#remove');
+  assert.equal(await page.isVisible('#empty'), true);
+  await select(page, pdf);
   assert.equal(await page.isVisible('#mark'), true);
   await goals(check);
 
