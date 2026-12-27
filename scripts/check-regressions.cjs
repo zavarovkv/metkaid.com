@@ -100,7 +100,7 @@ async function checkLanguages(browser) {
   await ready(page);
   assert.equal(page.url(), address + 'ru/?from=test#help');
   assert.match(await response.text(), /<html lang="ru">/);
-  assert.equal(await page.textContent('h1'), 'Невидимая метка для PDF');
+  assert.equal(await page.textContent('h1'), 'Невидимый водяной знак в PDF');
   assert.equal(await page.getAttribute('#language', 'href'), '/?from=test#help');
   assert.equal(await page.getAttribute('#language', 'hreflang'), 'en');
   await select(page, await fixture(1));
@@ -374,6 +374,19 @@ async function checkAnalytics(browser) {
   const init = await page.evaluate(() => [...window.ym.a[0]]);
   assert.deepEqual(init.slice(0, 2), [115678846, 'init']);
   assert.equal(init[2].webvisor, false);
+
+  await page.press('#sample', 'Enter');
+  await page.waitForSelector('#result-check');
+  assert.equal(await page.innerText('#mark-text'), 'READER-42');
+  assert.equal(await page.isVisible('#download'), false);
+  await goals();
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.isVisible('#sample'), true);
+  await page.click('#sample');
+  await page.waitForSelector('#result-check');
+  await page.click('#remove');
+  await goals();
 
   const pdf = await fixture(2);
   await select(page, pdf);

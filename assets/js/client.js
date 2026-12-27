@@ -54,7 +54,7 @@ const pdfClient = (() => {
         timer = setTimeout(() => reject(new Error('timeout')), 60000);
         worker.onerror = worker.onmessageerror = () => reject(new Error('unavailable'));
         worker.onmessage = ({ data }) => data.error ? reject(new Error(data.error)) : resolve(data.result);
-        worker.postMessage(request, [request.bytes.buffer]);
+        worker.postMessage(request, request.bytes ? [request.bytes.buffer] : []);
       });
     } finally {
       clearTimeout(timer);
@@ -76,5 +76,9 @@ const pdfClient = (() => {
     return { ...identity, status: result.status, mark: result.mark, pages: result.pages, copy };
   }
 
-  return Object.freeze({ fileError, read, process });
+  function sample() {
+    return runWorker({ action: 'sample' });
+  }
+
+  return Object.freeze({ fileError, read, process, sample });
 })();

@@ -45,6 +45,15 @@
         "description": "Add an invisible watermark to every PDF page. If a copy appears online, trace it back to its recipient. Files stay on your device.",
         "image": "https://metkaid.com/assets/img/share-en.png",
         "inLanguage": "en",
+        "mainEntity": {
+          "@type": "WebApplication",
+          "name": "Metka",
+          "url": "https://metkaid.com/",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Any",
+          "isAccessibleForFree": true,
+          "inLanguage": ["en", "ru"]
+        },
         "isPartOf": { "@id": "https://metkaid.com/#website" }
       }
     ]
@@ -54,19 +63,19 @@
   <link rel="preload" href="assets/fonts/inter-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="assets/js/preferences.js?v=039b7a25c6bd"></script>
+  <script src="assets/js/preferences.js?v=2cafe7e6605a"></script>
   <link rel="stylesheet" href="assets/css/beauty.css?v=25730e91387a">
   <link rel="stylesheet" href="assets/css/beauty-file-picker.css?v=4ba1f2ff5f3e">
-  <link rel="stylesheet" href="assets/css/metka.css?v=1b42dc93d4b3">
-  <script defer src="assets/js/locale.js?v=c41c102b8df6"></script>
+  <link rel="stylesheet" href="assets/css/metka.css?v=256172fc5d46">
+  <script defer src="assets/js/locale.js?v=37d5fc6d2bd7"></script>
   <script defer src="assets/js/headings.js?v=6ca0a30e84ae"></script>
   <script defer src="assets/js/workspace.js?v=ebf097728b8a"></script>
-  <script defer src="assets/js/pdf.js?v=144cea9d0fbe"></script>
-  <script defer src="assets/js/client.js?v=144cea9d0fbe"></script>
+  <script defer src="assets/js/pdf.js?v=6a4a4111ebe7"></script>
+  <script defer src="assets/js/client.js?v=6a4a4111ebe7"></script>
   <script defer src="assets/js/filename.js?v=54213f6dfe42"></script>
   <script defer src="assets/js/analytics.js?v=0147f9bfa619" data-optional></script>
-  <script defer src="assets/js/form-view.js?v=3dc00463310b"></script>
-  <script defer src="assets/js/app.js?v=47132bbb67e7"></script>
+  <script defer src="assets/js/form-view.js?v=bc679c4eaa9a"></script>
+  <script defer src="assets/js/app.js?v=5428e1d26cf2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -75,7 +84,7 @@
   <main class="beauty-reading">
     <hgroup>
       <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF watermark</a></h1>
-      <p data-i18n="intro">A hidden mark helps you trace a leaked PDF back to its recipient.</p>
+      <p data-i18n="intro">Give each recipient a copy with a unique code. If the PDF leaks, the code tells you which copy was shared.</p>
     </hgroup>
     <noscript data-i18n="noScript">Enable JavaScript to work with PDFs.</noscript>
 
@@ -89,7 +98,6 @@
             <span data-i18n="drop">Choose or drop a PDF</span>
             <span data-i18n="release">Drop your PDF here</span>
           </label>
-          <span id="hint" data-i18n="onePDF" hidden>One file</span>
         </div>
         <div id="selection" hidden>
           <div class="file-info">
@@ -102,6 +110,11 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
           </button>
         </div>
+      </div>
+
+      <div id="picker-note" class="beauty-note">
+        <span id="hint" data-i18n="privacy">Free, no sign-up. Your PDF stays on this device.</span>
+        <button type="button" id="sample" class="plain" data-i18n="sample" hidden>Try a sample PDF</button>
       </div>
 
       <div id="editor" data-nosnippet hidden>
@@ -153,7 +166,7 @@
           <span class="beauty-step-marker" aria-hidden="true">1</span>
           <div>
             <h3 id="original"><a class="heading-scroll" href="#original" data-i18n="originalTitle">Choose your PDF</a></h3>
-            <p data-i18n="originalBody">Your browser automatically checks for a Metka mark. The PDF stays on your device.</p>
+            <p data-i18n="originalBody">Open a PDF up to 100 MB. Your browser checks it for a Metka watermark automatically.</p>
           </div>
         </li>
         <li>
@@ -167,11 +180,17 @@
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
             <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle">Check a copy</a></h3>
-            <p data-i18n="checkBody">Open the PDF and compare the code with your records. A match can’t prove who shared the file.</p>
+            <p data-i18n="checkBody">Compare the code with your records. One page can be enough if its mark survives. A match can’t prove who shared the file.</p>
           </div>
         </li>
       </ol>
     </section>
+    <nav class="guides" aria-labelledby="guides-title">
+      <h2 id="guides-title" data-i18n="guides">Guides</h2>
+      <a href="guides/trace-pdf/" data-i18n="trace">How to trace a leaked PDF copy</a>
+      <a href="guides/protect-ebook/" data-i18n="ebook">How to watermark an ebook for each reader</a>
+      <a href="guides/invisible-watermark/" data-i18n="watermark">How invisible PDF watermarks work</a>
+    </nav>
   </main>
 
   <footer>

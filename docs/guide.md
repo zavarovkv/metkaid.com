@@ -149,7 +149,8 @@ node scripts/check-seo.cjs
 The English page [index.html](../index.html) is the source template. After editing HTML,
 CSS or JavaScript, run `node scripts/render-ru.cjs` with Playwright and Chromium installed.
 It checks both catalogs and their placeholders, versions local scripts and stylesheets,
-and generates [ru/index.html](../ru/index.html). Commit both pages. The client, PDF processor,
+and generates [ru/index.html](../ru/index.html), the bilingual guides and sitemap.
+Edit [guide copy](../scripts/guides.cjs) and the localized homepage links, then commit the generated files. The client, PDF processor,
 worker and PDF library share a cache key so they always update together.
 
 The first suite checks the interface in Chromium and verifies that the Russian page
@@ -163,7 +164,13 @@ runs the unit tests and all three suites on pushes and pull requests.
 
 The canonical addresses are `https://metkaid.com/` for English and
 `https://metkaid.com/ru/` for Russian. Each page links to both languages via
-`hreflang`. English is the default. The sitemap lists only these two addresses.
+`hreflang`. English is the default. The sitemap also lists each guide under
+`/guides/` and `/ru/guides/`. Each guide links directly to its translation.
+The sample PDF is created, marked and inspected entirely in a local worker. It
+never enters the saved workspace or fires conversion goals. For organic acquisition
+track distinct Organic Search users with `pdf_mark_success` by landing page.
+`pdf_check_success` includes automatic inspections of unmarked PDFs.
+
 The title, description, Open Graph, X cards and JSON-LD are present in the static
 HTML. Changing the language also updates them without including form or query data.
 
@@ -176,7 +183,7 @@ The generator loads the local pages with JavaScript disabled.
 ### Publishing to GitHub Pages
 
 On pushes to `main`, [GitHub Actions](../.github/workflows/check.yml) tests the site
-and publishes both HTML pages, `assets/`, `vendor/`, [robots.txt](../robots.txt)
+and publishes both homepages, their guides, `assets/`, `vendor/`, [robots.txt](../robots.txt)
 and [sitemap.xml](../sitemap.xml). Pull requests run the tests only.
 
 Keep the custom domain `metkaid.com` and **Enforce HTTPS** in the repository’s

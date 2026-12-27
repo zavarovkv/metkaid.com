@@ -136,6 +136,28 @@
     }
   }
 
+  async function showSample() {
+    if (phase() !== 'idle') return;
+    const current = state;
+    error();
+    operation = 'checking';
+    render();
+    try {
+      const result = await pdfClient.sample();
+      if (state !== current) return;
+      state.file = { name: 'Metka-demo.pdf', size: result.size };
+      state.result = { ...result, sample: true };
+    } catch (reason) {
+      if (state === current) error(reason.message);
+    } finally {
+      if (state === current) {
+        operation = '';
+        render();
+        if (state.result) get('result').focus();
+      }
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
     if (phase() !== 'ready') return;
@@ -185,12 +207,14 @@
     save('draft');
   };
   input.onchange = () => choose(input.files);
+  get('sample').onclick = showSample;
   get('remove').onclick = () => {
+    const sample = state.result?.sample;
     revokeDownload();
     state = workspace.empty();
     error();
     render();
-    save('reset');
+    if (!sample) save('reset');
     input.focus();
   };
   get('download').onclick = downloadCopy;

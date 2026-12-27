@@ -77,7 +77,7 @@ main {
 }
 main hgroup { margin-block-end: var(--form-gap); }
 main hgroup h1 { margin-block-start: 0; text-wrap: balance; }
-main hgroup p { margin-block: 1rem 0; font: inherit; color: var(--beauty-text); }
+main hgroup p { text-wrap: pretty; margin-block: 1rem 0; font: inherit; color: var(--beauty-text); }
 .beauty-note { font-size: var(--beauty-fine-print-size); line-height: 1.45; }
 /* Hugo Mini's heading links keep the surrounding typography. */
 #help, main :is(h1, h2, h3):has(> .heading-scroll) {
@@ -117,6 +117,30 @@ svg:where(:not(.beauty-file-outline)) {
   font-weight: var(--beauty-link-weight);
 }
 .plain:hover { color: var(--beauty-link); }
+#picker-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin-block-start: var(--note-gap);
+}
+#sample {
+  color: var(--beauty-link);
+  font-size: inherit;
+  min-block-size: 1.75rem;
+  text-decoration: underline var(--beauty-link-decoration-color) var(--beauty-link-thickness);
+  text-underline-offset: var(--beauty-link-offset);
+}
+#sample:hover { color: var(--beauty-hover); }
+.guides { display: grid; justify-items: start; gap: .75rem; margin-block-start: var(--section-gap); }
+.guides a, #hint { text-wrap: pretty; }
+.guides h2 { margin-block-end: .5rem; }
+.guide h1 { margin-block: 0 1rem; text-wrap: balance; }
+.guide h2 { margin-block: 2rem .75rem; text-wrap: balance; }
+.guide p { margin-block: 0 1rem; }
+.guide .back { display: inline-block; margin-block-end: 2rem; }
+.guide .cta { display: inline-block; margin-block-start: 1rem; }
 #editor, #result { margin-block-start: var(--form-gap); }
 #file-status { color: var(--beauty-text); font-weight: var(--beauty-link-weight); }
 #file-status:not(:empty)::before { content: " · "; color: var(--beauty-muted); }

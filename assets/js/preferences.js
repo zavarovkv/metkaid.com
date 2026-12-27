@@ -8,7 +8,8 @@ const preferences = (() => {
   const paths = { en: site.pathname, ru: new URL('ru/', site).pathname };
   const pageLanguage = () => location.pathname.startsWith(paths.ru) ? 'ru' : 'en';
   // Keep the empty form out of view until we know whether a PDF is saved.
-  root.classList.add('starting');
+  const guide = root.hasAttribute('data-guide');
+  if (!guide) root.classList.add('starting');
 
   function failed() {
     if (document.getElementById('startup')) return;
@@ -49,7 +50,7 @@ const preferences = (() => {
   let theme = read('theme');
   if (theme !== 'light' && theme !== 'dark') theme = null;
   root.dataset.theme = theme || (system.matches ? 'dark' : 'light');
-  const initialLanguage = localFile ? read('language') : pageLanguage();
+  const initialLanguage = guide ? root.lang : localFile ? read('language') : pageLanguage();
   if (initialLanguage === 'en' || initialLanguage === 'ru') root.lang = initialLanguage;
 
   function init(onLanguageChange) {
@@ -57,7 +58,15 @@ const preferences = (() => {
     const language = document.getElementById('language');
     const toggle = document.getElementById('theme');
 
+    if (guide && localFile) {
+      language.href = new URL(language.getAttribute('href').slice(1) + 'index.html', site);
+      for (const link of document.querySelectorAll('.guide a')) {
+        link.href = new URL('index.html' + link.hash, link.href);
+      }
+    }
+
     function updateLink() {
+      if (guide) return;
       const target = root.lang === 'en' ? 'ru' : 'en';
       language.hreflang = target;
       language.href = localFile
@@ -67,6 +76,13 @@ const preferences = (() => {
 
     function render() {
       updateLink();
+      if (localFile && !guide) {
+        const home = new URL(root.lang === 'ru' ? 'ru/' : './', site);
+        for (const link of document.querySelectorAll('.guides a')) {
+          const slug = link.pathname.split('/guides/').pop().split('/')[0];
+          link.href = new URL('guides/' + slug + '/index.html', home);
+        }
+      }
       language.textContent = language.hreflang.toUpperCase();
       language.title = i18n.text('switchLanguage');
       language.setAttribute('aria-label', language.title);
@@ -84,7 +100,7 @@ const preferences = (() => {
       window.scrollBy(0, language.getBoundingClientRect().top - top);
     }
 
-    language.onclick = event => {
+    function navigate(event) {
       updateLink();
       if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
@@ -92,10 +108,13 @@ const preferences = (() => {
       if (localFile) save('language', next);
       else history.pushState(null, '', language.href);
       switchLanguage(next);
-    };
-    language.addEventListener('focus', updateLink);
-    language.addEventListener('pointerdown', updateLink);
-    if (!localFile) {
+    }
+    if (!guide) {
+      language.onclick = navigate;
+      language.addEventListener('focus', updateLink);
+      language.addEventListener('pointerdown', updateLink);
+    }
+    if (!localFile && !guide) {
       window.addEventListener('popstate', () => switchLanguage(pageLanguage()));
       window.addEventListener('hashchange', updateLink);
     }
@@ -113,5 +132,9 @@ const preferences = (() => {
     render();
   }
 
+  if (guide) document.addEventListener('DOMContentLoaded', () => {
+    init();
+    ready();
+  });
   return { init, ready, failed };
 })();

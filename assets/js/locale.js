@@ -14,7 +14,7 @@ function localeMessages(labels) {
     switchLanguage: 'Switch to Russian (RU)',
     switchDark: 'Switch to dark theme',
     switchLight: 'Switch to light theme',
-    hint: 'Up to {limit} MB. Your PDF stays on this device.',
+    sampleDetail: 'This sample copy was issued to reader 42. Close it with the × to try your own PDF.',
     kb: 'KB',
     mb: 'MB',
     process: 'Processing PDF…',
@@ -57,14 +57,19 @@ function localeMessages(labels) {
 
   const ru = {
     noScript: 'Включите JavaScript для работы с PDF.',
-    onePDF: 'Один файл',
+    privacy: 'Бесплатно, без регистрации. PDF остается на устройстве.',
+    sample: 'Попробовать на примере',
+    guides: 'Руководства',
+    trace: 'Как узнать, чья копия PDF попала в сеть',
+    ebook: 'Как пометить электронную книгу для каждого читателя',
+    watermark: 'Как работает невидимый водяной знак в PDF',
     scrollHeading: 'Прокрутить заголовок к верхнему краю',
     title: 'Невидимый водяной знак в PDF — добавить или проверить | Метка',
     description: 'Добавьте скрытую метку на каждую страницу PDF. Если файл попадет в сеть, по метке можно узнать, кому вы отправили копию. Файлы остаются на вашем устройстве.',
     brand: 'Метка',
     help: 'Как это работает',
-    heading: 'Невидимая метка для PDF',
-    intro: 'Скрытая метка поможет выяснить, чья копия PDF попала в сеть.',
+    heading: 'Невидимый водяной знак в PDF',
+    intro: 'Присвойте каждой копии свой код. Если PDF попадет в сеть, вы сможете узнать, кому отправили эту копию.',
     select: 'Выберите PDF',
     drop: 'Выберите или перетащите PDF',
     release: 'Отпустите файл',
@@ -82,15 +87,15 @@ function localeMessages(labels) {
     storageError: 'Браузер не смог сохранить изменения. Скачайте копию перед закрытием страницы.',
     clearError: 'Не удалось очистить данные. Проверьте настройки браузера.',
     originalTitle: 'Выберите PDF',
-    originalBody: 'Браузер сразу проверит, есть ли в файле скрытая метка. PDF останется на вашем устройстве.',
+    originalBody: 'Выберите файл до 100 МБ. Браузер сразу проверит, есть ли в нем метка этого сервиса.',
     createTitle: 'Скачайте копию с меткой',
-    createBody: 'Если метки нет, задайте уникальный код для копии. Запишите, кому ее отправили.',
+    createBody: 'Если метки нет, задайте уникальный код. Запишите отдельно, кому отправили эту копию.',
     checkTitle: 'Проверьте копию',
-    checkBody: 'Откройте PDF и сверьте код с записями. Метка не доказывает, кто передал файл.',
+    checkBody: 'Сверьте код с записями. Для проверки хватит одной страницы, если на ней сохранилась метка. Код не доказывает, кто передал файл.',
     switchLanguage: 'Переключить на английский (EN)',
     switchDark: 'Включить темную тему',
     switchLight: 'Включить светлую тему',
-    hint: 'До {limit} МБ. Файл остается на устройстве.',
+    sampleDetail: 'В этом примере копию получил читатель № 42. Нажмите на крестик, чтобы выбрать свой PDF.',
     kb: 'КБ',
     mb: 'МБ',
     process: 'Обрабатываем PDF…',
@@ -178,6 +183,7 @@ const i18n = (() => {
     data['@graph'].find(item => item['@type'] === 'WebSite').name = brand;
     const page = data['@graph'].find(item => item['@type'] === 'WebPage');
     Object.assign(page, { url, name: title, description, image, inLanguage: lang });
+    Object.assign(page.mainEntity, { name: brand, url });
     schema.textContent = JSON.stringify(data, null, 2).replaceAll('<', '\\u003c');
   }
 
@@ -192,6 +198,7 @@ const i18n = (() => {
   }
 
   function resultDetail(result) {
+    if (result.sample) return text('sampleDetail');
     if (result.signed) return text('signed');
     const messages = [];
     if (result.status !== 'created' && result.status !== 'pagesChanged') {

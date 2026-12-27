@@ -43,7 +43,7 @@ async function checkMetadata(page, lang) {
   assert.equal(await page.getAttribute('html', 'lang'), lang);
   assert.equal(await page.locator('h1').count(), 1);
   assert.equal(await page.locator('h1').isVisible(), true);
-  assert.match(await page.textContent('hgroup p'), lang === 'ru' ? /скрытая метка/i : /hidden mark/i);
+  assert.match(await page.textContent('hgroup p'), lang === 'ru' ? /каждой копии свой код/i : /unique code/i);
   assert.match(await page.textContent('#mark-hint'), lang === 'ru' ? /личные данные/ : /personal information/);
   assert.equal(await page.locator('#help h3').count(), 3);
   assert.equal(await page.getAttribute('#language', 'hreflang'), other);
@@ -76,6 +76,10 @@ async function checkMetadata(page, lang) {
   assert.equal(entry.description, meta.description);
   assert.equal(entry.image, meta.social.image);
   assert.equal(entry.inLanguage, lang);
+  assert.equal(entry.mainEntity['@type'], 'WebApplication');
+  assert.equal(entry.mainEntity.name, brand);
+  assert.equal(entry.mainEntity.url, expected);
+  assert.equal(entry.mainEntity.isAccessibleForFree, true);
   return meta;
 }
 
@@ -111,14 +115,43 @@ async function checkPages(browser) {
     const doc = new DOMParser().parseFromString(text, 'application/xml');
     return [...doc.getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9', 'loc')].map(n => n.textContent);
   }, await xml.text());
-  assert.deepEqual(urls.sort(), [origin + '/', origin + '/ru/']);
+  const expectedUrls = new Set();
   const snapshots = {};
   for (const [lang, path] of Object.entries(paths)) {
     const response = await page.goto(address + path);
     assert.equal(response.status(), 200);
     assert.doesNotMatch(response.headers()['x-robots-tag'] || '', /noindex|none/i);
     assert.equal(page.url(), address + path);
+    expectedUrls.add(origin + path);
     const meta = snapshots[lang] = await checkMetadata(page, lang);
+    const links = await page.locator('.guides a').evaluateAll(nodes =>
+      nodes.map(a => ({ path: new URL(a.href).pathname, heading: a.textContent })));
+    assert.equal(new Set(links.map(link => link.path)).size, 3);
+    const guide = await browser.newPage({ javaScriptEnabled: false });
+    for (const link of links) {
+      assert.ok(link.path.startsWith(path + 'guides/'));
+      expectedUrls.add(origin + link.path);
+      const response = await guide.goto(address + link.path);
+      assert.equal(response.status(), 200);
+      assert.equal(await guide.getAttribute('html', 'lang'), lang);
+      assert.equal(await guide.textContent('h1'), link.heading);
+      assert.equal(await guide.getAttribute('[rel=canonical]', 'href'), origin + link.path);
+      assert.equal(await guide.getAttribute('[property="og:url"]', 'content'), origin + link.path);
+      assert.equal(await guide.getAttribute('meta[name=robots]', 'content'), meta.robots);
+      assert.equal(await guide.locator('main a.cta').evaluate(a => new URL(a.href).pathname), path);
+      const slug = link.path.slice(path.length);
+      for (const language of ['en', 'ru', 'x-default']) {
+        const href = await guide.getAttribute('head [hreflang="' + language + '"]', 'href');
+        assert.equal(href, origin + (paths[language] || '/') + slug);
+      }
+      assert.equal(await guide.getAttribute('#language', 'href'), paths[lang === 'ru' ? 'en' : 'ru'] + slug);
+      const schema = JSON.parse(await guide.textContent('script[type="application/ld+json"]'));
+      const article = schema['@graph'].find(item => item['@type'] === 'Article');
+      assert.equal(article.headline, link.heading);
+      assert.equal(article.url, origin + link.path);
+      assert.equal(article.description, await guide.getAttribute('meta[name=description]', 'content'));
+    }
+    await guide.close();
     const index = address + path + 'index.html';
     if (live) {
       // Pages serves the same static HTML, including the canonical link, at both URLs.
@@ -135,6 +168,7 @@ async function checkPages(browser) {
     const png = await image.body();
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
   }
+  assert.deepEqual(urls.sort(), [...expectedUrls].sort());
   await page.close();
 
   const active = await browser.newPage();

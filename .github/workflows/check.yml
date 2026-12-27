@@ -34,7 +34,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           mkdir _site
-          git archive HEAD index.html ru/index.html assets vendor robots.txt sitemap.xml | tar -x -C _site
+          git archive HEAD index.html ru/index.html guides ru/guides assets vendor robots.txt sitemap.xml | tar -x -C _site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:

@@ -78,7 +78,8 @@ async function checkFormSpacing(page, width) {
     assert.equal(await page.isVisible(selector), false);
   }
   assert.equal((await page.locator('#drop').boundingBox()).height, width <= 640 ? 96 : 112);
-  assert.equal(await page.isVisible('#hint'), false);
+  assert.equal(await page.isVisible('#hint'), true);
+  assert.equal(await page.isVisible('#sample'), true);
   assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint');
   assert.equal(await page.locator('#drop img, .picker svg').count(), 0);
   assert.equal(await page.locator('#drop').innerText(), await page.locator('.picker').innerText());
@@ -231,7 +232,7 @@ async function checkActions(page) {
 }
 
 async function checkNavigation(page) {
-  assert.equal(await page.locator('header, nav').count(), 0);
+  assert.equal(await page.locator('header, nav:not(.guides)').count(), 0);
   assert.equal(await page.isVisible('#help-title + .beauty-steps'), true);
   assert.equal(await page.isVisible('footer time'), true);
   assert.equal(await page.isVisible('.footer-copy > span:first-child + img + [data-i18n="brand"]'), true);
@@ -239,9 +240,15 @@ async function checkNavigation(page) {
   assert.equal(await page.isVisible('footer #theme'), true);
 
   await page.focus('#file');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'sample');
   for (const hash of ['#help', '#original', '#create', '#check']) {
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.hash), hash);
+  }
+  for (const slug of ['trace-pdf', 'protect-ebook', 'invisible-watermark']) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.pathname), '/guides/' + slug + '/');
   }
 }
 
@@ -267,7 +274,7 @@ async function check(browser, width, colorScheme) {
   await page.goto(address);
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
-  assert.equal(await page.textContent('#hint'), 'Up to 100 MB. Your PDF stays on this device.');
+  assert.equal(await page.textContent('#hint'), 'Free, no sign-up. Your PDF stays on this device.');
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme);
   assert.deepEqual(await page.locator('link[rel=stylesheet]').evaluateAll(nodes => nodes.map(n => n.getAttribute('href').split('?')[0])),
     ['assets/css/beauty.css', 'assets/css/beauty-file-picker.css', 'assets/css/metka.css']);
@@ -292,7 +299,7 @@ async function check(browser, width, colorScheme) {
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'ru');
   assert.equal(await page.innerText('footer [data-i18n="brand"]'), 'Метка');
-  assert.equal(await page.textContent('#hint'), 'До 100 МБ. Файл остается на устройстве.');
+  assert.equal(await page.textContent('#hint'), 'Бесплатно, без регистрации. PDF остается на устройстве.');
   await checkFormSpacing(page, width);
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme === 'light' ? 'dark' : 'light');
   const source = await fixture();

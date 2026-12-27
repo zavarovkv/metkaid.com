@@ -32,7 +32,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   const file = path.endsWith('/') ? path + 'index.html' : path;
-  const valid = /^\/(?:(?:ru\/)?index\.html|robots\.txt|sitemap\.xml|assets\/(?:css|js|img)\/[a-z-]+\.(?:css|js|svg|png)|assets\/fonts\/inter-(?:300|500|600)\.woff2|vendor\/pdf-lib\.min\.js)$/.test(file);
+  const valid = /^\/(?:(?:ru\/)?(?:guides\/[a-z-]+\/)?index\.html|robots\.txt|sitemap\.xml|assets\/(?:css|js|img)\/[a-z-]+\.(?:css|js|svg|png)|assets\/fonts\/inter-(?:300|500|600)\.woff2|vendor\/pdf-lib\.min\.js)$/.test(file);
   if (!valid) {
     res.writeHead(404).end();
     return;
