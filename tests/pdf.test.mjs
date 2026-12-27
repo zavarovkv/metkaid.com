@@ -405,3 +405,29 @@ test('older Unicode marks work in literal strings and inside an embedded page', 
   assert.equal((await inspect(await selectPages(bytes, [0], true))).mark, text);
   await assert.rejects(mark(bytes), { message: 'alreadyMarked' });
 });
+
+test('direct and nested signature fields prevent marking even without a value', async () => {
+  const signature = { FT: 'Sig', T: PDFString.of('Sign here') };
+  for (const field of [signature, { Kids: [signature] }]) {
+    const pdf = await PDFDocument.load(await sample());
+    pdf.catalog.set(PDFName.of('AcroForm'), pdf.context.obj({ Fields: [field] }));
+    const bytes = await pdf.save();
+    assert.equal((await inspect(bytes)).signed, true);
+    await assert.rejects(mark(bytes), { message: 'signed' });
+  }
+});
+
+test('separate inline images on a page with an embedded form have independent ends', async () => {
+  const doc = await PDFDocument.create();
+  const [form] = await doc.embedPdf(await sample(), [0]);
+  const page = doc.addPage();
+  page.drawPage(form);
+  const images = [
+    'BI /W 1 /H 1 /BPC 8 /CS /RGB /F /AHx ID FF0000> EI',
+    'BI /W 1 /H 1 /BPC 8 /CS /RGB /F /A85 ID !!!!~> EI',
+  ];
+  page.node.addContentStream(doc.context.register(doc.context.stream(images.join('\n'))));
+  const bytes = await doc.save();
+  assert.equal((await inspect(bytes)).status, 'unmarked');
+  assert.equal((await inspect((await mark(bytes)).bytes)).mark, label);
+});

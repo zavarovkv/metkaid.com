@@ -51,14 +51,35 @@ function createPDFProcessor({
     return doc;
   }
 
+  function signature(object) {
+    return object instanceof PDFDict && (
+      object.lookup(name('Type')) === name('Sig') ||
+      object.lookup(name('FT')) === name('Sig') ||
+      (object.has(name('ByteRange')) && object.has(name('Contents')))
+    );
+  }
+
   function signed(doc) {
     if (doc.catalog.has(name('Perms'))) return true;
-    return doc.context.enumerateIndirectObjects().some(([, object]) => {
-      if (!(object instanceof PDFDict)) return false;
-      return object.get(name('Type')) === name('Sig') ||
-        object.get(name('FT')) === name('Sig') ||
-        (object.has(name('ByteRange')) && object.has(name('Contents')));
-    });
+    if (doc.context.enumerateIndirectObjects().some(([, object]) => signature(object))) return true;
+
+    // Inline fields and their children are absent from the indirect object table.
+    const form = doc.catalog.lookupMaybe(name('AcroForm'), PDFDict);
+    const fields = form?.lookupMaybe(name('Fields'), PDFArray);
+    const pending = fields ? [fields] : [];
+    const seen = new Set();
+    while (pending.length) {
+      const list = pending.pop();
+      if (seen.has(list)) continue;
+      seen.add(list);
+      for (const ref of list.asArray()) {
+        const field = doc.context.lookup(ref, PDFDict);
+        if (signature(field)) return true;
+        const kids = field.lookupMaybe(name('Kids'), PDFArray);
+        if (kids) pending.push(kids);
+      }
+    }
+    return false;
   }
 
   function streams(page) {
@@ -146,9 +167,8 @@ function createPDFProcessor({
     throw new FileError('invalidMark');
   }
 
-  // Only top-level DP and Do operators matter. Text, comments, dictionaries
-  // and image bytes may contain identical sequences with unrelated meanings.
-  function scanContent(data, source, onPoint, onForm, operand) {
+  // Tokenization owns byte offsets. The operator scanner never reads image bytes.
+  function contentTokens(data, source) {
     let pos = 0;
     const space = /[\0\t\n\f\r ]/;
     const boundary = /[\0\t\n\f\r ()<>[\]{}\/%]/;
@@ -210,8 +230,18 @@ function createPDFProcessor({
       const width = Number(field('/W', '/Width'));
       const height = Number(field('/H', '/Height'));
       const size = Math.ceil(width * components * bits / 8) * height;
-      if (!field('/F', '/Filter') && Number.isSafeInteger(size) && size > 0) {
+      const filter = field('/F', '/Filter');
+      if (!filter && Number.isSafeInteger(size) && size > 0) {
         pos += size;
+        if (next() !== 'EI') invalid();
+        return;
+      }
+      // These filters have explicit end markers. A later EI belongs to another image.
+      const marker = { '/AHx': '>', '/ASCIIHexDecode': '>', '/A85': '~>', '/ASCII85Decode': '~>' }[filter];
+      if (marker) {
+        const end = source.indexOf(marker, pos);
+        if (end < 0) invalid();
+        pos = end + marker.length;
         if (next() !== 'EI') invalid();
         return;
       }
@@ -224,6 +254,13 @@ function createPDFProcessor({
       if (end.exec(source)) invalid();
     }
 
+    return { next, skipImage, invalid };
+  }
+
+  // Only top-level DP and Do operators matter. Text, comments, dictionaries
+  // and image bytes may contain identical sequences with unrelated meanings.
+  function scanContent(data, source, onPoint, onForm, operand) {
+    const { next, skipImage, invalid } = contentTokens(data, source);
     const closing = [];
     for (let token = next(); token !== null; token = next()) {
       if (token === '[' || token === '<<') closing.push(token === '[' ? ']' : '>>');

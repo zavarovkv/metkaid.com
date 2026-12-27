@@ -2,8 +2,8 @@
 
 const pdfClient = (() => {
   // Resolve once from this script, independent of in-page language changes.
-  const workerURL = new URL('worker.js', document.currentScript.src);
-  workerURL.search = new URL(document.currentScript.src).search;
+  const script = new URL(document.currentScript.src);
+  const workerURL = new URL('worker.js' + script.search, script);
 
   function fileError(file) {
     if (!/\.pdf$/i.test(file.name)) return 'notPDF';
@@ -29,24 +29,19 @@ const pdfClient = (() => {
     });
   }
 
-  // A file: page cannot start a worker from another file: URL in Chromium.
-  // Bundle only local code into the worker. PDF bytes still go via postMessage.
-  let localWorkerURL;
-  async function localWorker() {
-    if (!localWorkerURL) {
+  // Chromium cannot start a worker directly from a file: URL.
+  let localURL;
+  async function workerSource() {
+    if (location.protocol !== 'file:') return workerURL;
+    if (!localURL) {
       await Promise.all([loadScript(new URL('../../vendor/pdf-lib.min.js', workerURL)), loadScript(workerURL)]);
-      const code = [
-        "'use strict';", 'const pdfLimits = ' + JSON.stringify(pdfLimits) + ';',
-        markLength, markIssue, pdfFileIssue, createPDFProcessor, installPDFWorker, loadPDFLibrary,
-        'installPDFWorker(loadPDFLibrary());',
-      ].join('\n');
-      localWorkerURL = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      localURL = URL.createObjectURL(localWorkerScript());
     }
-    return localWorkerURL;
+    return localURL;
   }
 
   async function runWorker(request) {
-    const url = location.protocol === 'file:' ? await localWorker() : workerURL;
+    const url = await workerSource();
     const worker = new Worker(url);
     let timer;
     try {

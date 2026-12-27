@@ -12,6 +12,16 @@ function installPDFWorker(library) {
   };
 }
 
+// Direct HTML access uses the same processor and entry point without a server.
+function localWorkerScript() {
+  const source = [
+    "'use strict';", 'const pdfLimits = ' + JSON.stringify(pdfLimits) + ';',
+    markLength, markIssue, pdfFileIssue, createPDFProcessor, installPDFWorker, loadPDFLibrary,
+    'installPDFWorker(loadPDFLibrary());',
+  ].join('\n');
+  return new Blob([source], { type: 'text/javascript' });
+}
+
 if (typeof document === 'undefined') {
   importScripts('../../vendor/pdf-lib.min.js' + self.location.search, 'pdf.js' + self.location.search);
   installPDFWorker(PDFLib);
