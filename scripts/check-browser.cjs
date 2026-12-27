@@ -220,9 +220,8 @@ async function checkActions(page) {
 async function checkNavigation(page) {
   assert.equal(await page.locator('header, nav').count(), 0);
   assert.equal(await page.isVisible('#help-title + .beauty-steps'), true);
-  const contact = page.locator('footer .contact');
-  assert.equal(await contact.innerText(), 'Contact');
-  assert.equal(await contact.getAttribute('href'), 'mailto:zavarovkv@gmail.com?subject=Metka');
+  assert.equal(await page.isVisible('footer time'), true);
+  assert.equal(await page.isVisible('.footer-copy > span:first-child + img + [data-i18n="brand"]'), true);
   assert.equal(await page.isVisible('footer #language'), true);
   assert.equal(await page.isVisible('footer #theme'), true);
 
@@ -231,8 +230,6 @@ async function checkNavigation(page) {
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.hash), hash);
   }
-  await page.keyboard.press('Tab');
-  assert.equal(await contact.evaluate(node => node === document.activeElement), true);
 }
 
 async function check(browser, width, colorScheme) {
@@ -281,7 +278,7 @@ async function check(browser, width, colorScheme) {
   await page.reload();
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'ru');
-  assert.equal(await page.innerText('footer .contact'), 'Контакты');
+  assert.equal(await page.innerText('footer [data-i18n="brand"]'), 'Метка');
   assert.equal(await page.textContent('#hint'), 'До 100 МБ. Файл остается на устройстве.');
   await checkFormSpacing(page, width);
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme === 'light' ? 'dark' : 'light');

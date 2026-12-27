@@ -61,7 +61,6 @@ function localeMessages(labels) {
     scrollHeading: 'Прокрутить заголовок к верхнему краю',
     title: 'Невидимый водяной знак в PDF — добавить или проверить | Метка',
     description: 'Добавьте скрытую метку на каждую страницу PDF. Если файл попадет в сеть, по метке можно узнать, кому вы отправили копию. Файлы остаются на вашем устройстве.',
-    contact: 'Контакты',
     brand: 'Метка',
     help: 'Как это работает',
     heading: 'Невидимая метка для PDF',
@@ -165,7 +164,6 @@ const i18n = (() => {
     const brand = text('brand');
     const alt = brand + ' — ' + doc.querySelector('h1').textContent;
     const meta = key => doc.head.querySelector('meta[property="og:' + key + '"]');
-    doc.querySelector('.contact').search = '?subject=' + encodeURIComponent(brand);
     canonical.href = url;
     meta('site_name').content = brand;
     meta('url').content = url;

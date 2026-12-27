@@ -56,7 +56,7 @@ async function checkMetadata(page, lang) {
   assert.equal(meta.card, 'summary_large_image');
   assert.equal(meta.social.image, origin + '/assets/img/share-' + lang + '.png');
   assert.equal(await page.innerText('.footer-copy [data-i18n="brand"]'), brand);
-  assert.equal(await page.getAttribute('.contact', 'href'), 'mailto:zavarovkv@gmail.com?subject=' + encodeURIComponent(brand));
+  assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
   assert.equal(await page.getAttribute('meta[property="og:site_name"]', 'content'), brand);
   assert.ok(meta.title.endsWith(' | ' + brand));
   assert.equal(meta.social['image:alt'], brand + ' — ' + await page.textContent('h1'));

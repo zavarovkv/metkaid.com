@@ -12,7 +12,7 @@ Press Ctrl+C in the terminal to stop the server. No build or package installatio
 The URL sets the language. The root path `/` opens in English and `/ru/` in Russian.
 Switching languages in the footer preserves the current form, query
 and section link. Both pages follow the system theme until you choose a light or dark theme.
-Instructions follow the form. The footer includes the contact email link.
+Instructions follow the form.
 Click a heading or use Enter or Space on its link to align it with the top of
 the viewport. Alt/Option + ↑ or ↓ moves between headings outside the form.
 
