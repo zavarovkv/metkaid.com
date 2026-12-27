@@ -225,7 +225,7 @@ async function checkNavigation(page, width) {
   assert.equal(await page.locator('.brand').evaluate(node => getComputedStyle(node).fontSize),
     mobile ? '20px' : '16px');
   assert.equal(await contact.isVisible(), !mobile);
-  assert.equal(await contact.getAttribute('href'), 'mailto:zavarovkv@gmail.com?subject=MetkaID');
+  assert.equal(await contact.getAttribute('href'), 'mailto:zavarovkv@gmail.com?subject=Metka');
   assert.equal(await contact.locator('small').isVisible(), false);
   if (!mobile) {
     assert.equal(await contact.innerText(), 'Contact');

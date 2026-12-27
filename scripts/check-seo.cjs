@@ -11,6 +11,7 @@ const locales = { en: 'en_US', ru: 'ru_RU' };
 
 async function checkMetadata(page, lang) {
   const expected = origin + paths[lang];
+  const brand = lang === 'ru' ? 'Метка' : 'Metka';
   const other = lang === 'ru' ? 'en' : 'ru';
   const meta = await page.evaluate(() => {
     function value(selector) {
@@ -54,7 +55,12 @@ async function checkMetadata(page, lang) {
   assert.equal(meta.other, locales[other]);
   assert.equal(meta.card, 'summary_large_image');
   assert.equal(meta.social.image, origin + '/assets/img/share-' + lang + '.png');
-  assert.equal(meta.social['image:alt'], 'MetkaID — ' + await page.textContent('h1'));
+  assert.equal(await page.innerText('.brand'), brand);
+  assert.equal(await page.innerText('.footer-copy [data-i18n="brand"]'), brand);
+  assert.equal(await page.getAttribute('.contact', 'href'), 'mailto:zavarovkv@gmail.com?subject=' + encodeURIComponent(brand));
+  assert.equal(await page.getAttribute('meta[property="og:site_name"]', 'content'), brand);
+  assert.ok(meta.title.endsWith(' | ' + brand));
+  assert.equal(meta.social['image:alt'], brand + ' — ' + await page.textContent('h1'));
   assert.equal(meta.title, meta.social.title);
   assert.equal(meta.description, meta.social.description);
   assert.match(meta.title, lang === 'ru' ? /водяной знак/ : /Watermark/);
@@ -63,7 +69,7 @@ async function checkMetadata(page, lang) {
   const graph = meta.schema['@graph'];
   const site = graph.find(item => item['@type'] === 'WebSite');
   const entry = graph.find(item => item['@type'] === 'WebPage');
-  assert.equal(site.name, 'MetkaID');
+  assert.equal(site.name, brand);
   assert.equal(site.url, origin + '/');
   assert.equal(entry.isPartOf['@id'], site['@id']);
   assert.equal(entry.url, expected);

@@ -49,7 +49,7 @@ function localeMessages(labels) {
     signed: 'To add a mark, choose a PDF without signature fields.',
     tooComplex: 'This PDF is too complex. Choose a file with fewer pages or objects.',
     invalidMark: 'The mark is damaged. This copy cannot be checked reliably.',
-    alreadyMarked: 'This PDF already has a MetkaID mark. Use the original for a new copy.',
+    alreadyMarked: 'This PDF already has a Metka mark. Use the original for a new copy.',
     timeout: 'Processing took too long. Try another PDF.',
     unavailable: 'Could not start PDF processing. Reload the page.',
     failed: 'Could not process this PDF. Please try again.',
@@ -59,12 +59,13 @@ function localeMessages(labels) {
     noScript: 'Включите JavaScript для работы с PDF.',
     onePDF: 'Один файл',
     scrollHeading: 'Прокрутить заголовок к верхнему краю',
-    title: 'Невидимый водяной знак в PDF — добавить или проверить | MetkaID',
+    title: 'Невидимый водяной знак в PDF — добавить или проверить | Метка',
     description: 'Добавьте скрытую метку на каждую страницу PDF. Если файл попадет в сеть, по метке можно узнать, кому вы отправили копию. Файлы остаются на вашем устройстве.',
     menu: 'Меню',
     toggleMenu: 'Открыть или закрыть меню',
     contact: 'Контакты',
-    home: 'MetkaID, главная',
+    brand: 'Метка',
+    home: 'Метка, главная',
     help: 'Как это работает',
     heading: 'Невидимая метка для PDF',
     intro: 'Скрытая метка поможет выяснить, чья копия PDF попала в сеть.',
@@ -85,9 +86,9 @@ function localeMessages(labels) {
     storageError: 'Браузер не смог сохранить изменения. Скачайте копию перед закрытием страницы.',
     clearError: 'Не удалось очистить данные. Проверьте настройки браузера.',
     originalTitle: 'Выберите PDF',
-    originalBody: 'Браузер сразу проверит, есть ли в файле метка MetkaID. PDF останется на вашем устройстве.',
+    originalBody: 'Браузер сразу проверит, есть ли в файле скрытая метка. PDF останется на вашем устройстве.',
     createTitle: 'Скачайте копию с меткой',
-    createBody: 'Если метки нет, введите уникальный код для этой копии. MetkaID спрячет его в двух местах на каждой странице. Оригинал останется без изменений.',
+    createBody: 'Если метки нет, введите уникальный код для этой копии. Сервис спрячет его в двух местах на каждой странице. Оригинал останется без изменений.',
     checkTitle: 'Проверьте копию',
     checkBody: 'Запишите, кому какую копию отправили. Чтобы проверить PDF, выберите его здесь и сверьте код с записями. По метке нельзя доказать, кто распространил файл.',
     switchLanguage: 'Переключить на английский (EN)',
@@ -129,7 +130,7 @@ function localeMessages(labels) {
     signed: 'Чтобы добавить метку, выберите PDF без полей для электронной подписи.',
     tooComplex: 'Слишком сложная структура PDF. Выберите документ с меньшим числом страниц или объектов.',
     invalidMark: 'Метка повреждена. Проверить копию не удалось.',
-    alreadyMarked: 'В файле уже есть метка MetkaID. Для новой копии выберите оригинал.',
+    alreadyMarked: 'В файле уже есть метка. Для новой копии выберите оригинал.',
     timeout: 'Обработка заняла слишком много времени. Выберите другой PDF.',
     unavailable: 'Не удалось запустить обработку. Обновите страницу.',
     failed: 'Не удалось обработать PDF. Попробуйте ещё раз.',
@@ -164,9 +165,12 @@ const i18n = (() => {
     const title = doc.title;
     const description = doc.head.querySelector('meta[name=description]').content;
     const image = new URL('/assets/img/share-' + lang + '.png', url).href;
-    const alt = 'MetkaID — ' + doc.querySelector('h1').textContent;
+    const brand = text('brand');
+    const alt = brand + ' — ' + doc.querySelector('h1').textContent;
     const meta = key => doc.head.querySelector('meta[property="og:' + key + '"]');
+    doc.querySelector('.contact').search = '?subject=' + encodeURIComponent(brand);
     canonical.href = url;
+    meta('site_name').content = brand;
     meta('url').content = url;
     meta('locale').content = lang === 'ru' ? 'ru_RU' : 'en_US';
     meta('locale:alternate').content = lang === 'ru' ? 'en_US' : 'ru_RU';
@@ -176,6 +180,7 @@ const i18n = (() => {
     }
     const schema = doc.head.querySelector('script[type="application/ld+json"]');
     const data = JSON.parse(schema.textContent);
+    data['@graph'].find(item => item['@type'] === 'WebSite').name = brand;
     const page = data['@graph'].find(item => item['@type'] === 'WebPage');
     Object.assign(page, { url, name: title, description, image, inLanguage: lang });
     schema.textContent = JSON.stringify(data, null, 2).replaceAll('<', '\\u003c');
