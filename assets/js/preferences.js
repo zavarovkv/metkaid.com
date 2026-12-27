@@ -29,6 +29,12 @@ const preferences = (() => {
     window.removeEventListener('error', onError, true);
     document.getElementById('startup')?.remove();
     root.classList.remove('starting');
+    // A restored PDF can push the linked step below the initial viewport.
+    if (!location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.closest('#help') && target.getBoundingClientRect().top >= innerHeight) {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }
   const system = matchMedia('(prefers-color-scheme: dark)');
 
