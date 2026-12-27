@@ -272,12 +272,12 @@ async function checkForm(browser) {
     await page.click('#action');
     assert.equal(await page.inputValue('#mark'), value);
     assert.equal(await page.textContent('#mark-count'), '255 / 254');
-    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'file-status mark-hint error');
+    assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'file-status mark-hint mark-error');
     assert.equal(await page.isVisible('#result'), false);
   }
   await page.fill('#mark', '\u200b');
   await page.click('#action');
-  assert.match(await page.textContent('#error'), /visible character/);
+  assert.match(await page.textContent('#mark-error'), /visible character/);
 
   const text = 'reader+42@example.org';
   const original = await saveCopy(page, text);
@@ -379,7 +379,7 @@ async function checkAnalytics(browser) {
   await select(page, pdf);
   await goals(check);
   await page.click('#action');
-  await page.waitForSelector('#error');
+  await page.waitForSelector('#mark-error');
   await goals(check);
   const buffer = await saveCopy(page, 'private-mark');
   await ready(page);

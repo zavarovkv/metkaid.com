@@ -57,15 +57,15 @@
   <script src="assets/js/preferences.js?v=da4234167791"></script>
   <link rel="stylesheet" href="assets/css/beauty.css?v=25730e91387a">
   <link rel="stylesheet" href="assets/css/beauty-file-picker.css?v=4ba1f2ff5f3e">
-  <link rel="stylesheet" href="assets/css/metka.css?v=c1ac3c22e84d">
-  <script defer src="assets/js/locale.js?v=1d0fa8454b23"></script>
+  <link rel="stylesheet" href="assets/css/metka.css?v=1b42dc93d4b3">
+  <script defer src="assets/js/locale.js?v=c41c102b8df6"></script>
   <script defer src="assets/js/headings.js?v=6ca0a30e84ae"></script>
   <script defer src="assets/js/workspace.js?v=ebf097728b8a"></script>
   <script defer src="assets/js/pdf.js?v=144cea9d0fbe"></script>
   <script defer src="assets/js/client.js?v=144cea9d0fbe"></script>
   <script defer src="assets/js/filename.js?v=54213f6dfe42"></script>
   <script defer src="assets/js/analytics.js?v=0147f9bfa619" data-optional></script>
-  <script defer src="assets/js/form-view.js?v=6504ab92b689"></script>
+  <script defer src="assets/js/form-view.js?v=3dc00463310b"></script>
   <script defer src="assets/js/app.js?v=47132bbb67e7"></script>
 </head>
 <body>
@@ -110,6 +110,7 @@
         <input id="mark" class="ym-disable-keys" type="text" required autocomplete="off" autocapitalize="off" autocorrect="off"
           spellcheck="false" placeholder="Unique code for this copy" aria-describedby="file-status mark-hint"
           data-i18n="placeholder" data-attr="placeholder">
+        <p class="beauty-note" id="mark-error" role="alert" hidden></p>
         <p class="beauty-note" id="mark-hint" data-i18n="markHint">Anyone with the PDF can read the mark. Leave out personal information.</p>
       </div>
 
@@ -159,14 +160,14 @@
           <span class="beauty-step-marker" aria-hidden="true">2</span>
           <div>
             <h3 id="create"><a class="heading-scroll" href="#create" data-i18n="createTitle">Download the marked copy</a></h3>
-            <p data-i18n="createBody">If no mark is found, enter a unique code for this copy. Metka hides it in two places on each page and leaves the original unchanged.</p>
+            <p data-i18n="createBody">If the PDF has no mark, enter a unique code for this copy. Record who receives it.</p>
           </div>
         </li>
         <li>
           <span class="beauty-step-marker" aria-hidden="true">3</span>
           <div>
             <h3 id="check"><a class="heading-scroll" href="#check" data-i18n="checkTitle">Check a copy</a></h3>
-            <p data-i18n="checkBody">Keep a record of who received each code. Open a marked PDF here and compare the code with your records. A match can’t prove who shared the file.</p>
+            <p data-i18n="checkBody">Open the PDF and compare the code with your records. A match can’t prove who shared the file.</p>
           </div>
         </li>
       </ol>

@@ -21,7 +21,7 @@ async function checkHelpGap(page) {
       document.querySelector('#error:not([hidden])') || document.querySelector('#document-form');
     return document.querySelector('#help-title').getBoundingClientRect().top - last.getBoundingClientRect().bottom;
   });
-  const expected = Math.min(64, Math.max(48, page.viewportSize().width * .08));
+  const expected = Math.min(56, Math.max(48, page.viewportSize().width * .07));
   assert.ok(Math.abs(gap - expected) < 1, `Expected ${expected}px before help, got ${gap}px`);
 }
 
@@ -35,9 +35,9 @@ async function positions(page) {
 
 async function checkErrorSpacing(page) {
   const [gap, fontSize] = await page.evaluate(() => {
-    const action = document.getElementById('action');
-    const note = document.getElementById('error');
-    const gap = note.getBoundingClientRect().top - action.getBoundingClientRect().bottom;
+    const field = document.getElementById('mark');
+    const note = document.getElementById('mark-error');
+    const gap = note.getBoundingClientRect().top - field.getBoundingClientRect().bottom;
     return [gap, getComputedStyle(note).fontSize];
   });
   assert.ok(Math.abs(gap - 8) < .01);
@@ -60,6 +60,16 @@ async function checkFormSpacing(page, width) {
   assert.equal(intro.lineHeight, mobile ? '29px' : '28px');
   assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el).fontSize), mobile ? '32px' : '44px');
   assert.equal(await page.locator('#help li p').first().evaluate(el => getComputedStyle(el).fontSize), intro.fontSize);
+  const gaps = await page.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    return [
+      box('#drop').top - box('hgroup p').bottom,
+      box('#original').top - box('#help-title').bottom,
+      box('#create').top - box('#help li').bottom,
+      box('#check').top - box('#help li:nth-child(2)').bottom,
+    ];
+  });
+  assert.deepEqual(gaps, [mobile ? 20 : 24, mobile ? 16 : 20, 24, 24]);
   assert.equal(intro.letterSpacing, 'normal');
   assert.equal(intro.width, await page.locator('#document-form').evaluate(node => node.clientWidth));
   assert.ok(intro.fits);
@@ -88,7 +98,7 @@ async function checkEditorSpacing(page, width) {
   }), 'The placeholder should fit without clipping');
   assert.equal(await page.isVisible('#mark-hint'), true);
   assert.equal(await page.getAttribute('#mark', 'aria-describedby'), 'file-status mark-hint');
-  const { gaps, hintGap } = await page.evaluate(() => {
+  const { gaps, hintGap, inset } = await page.locator('#mark').evaluate(input => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
     return {
       gaps: [
@@ -96,10 +106,12 @@ async function checkEditorSpacing(page, width) {
         box('#action').top - box('#mark-hint').bottom,
       ],
       hintGap: box('#mark-hint').top - box('#mark').bottom,
+      inset: parseFloat(getComputedStyle(input).paddingLeft) + input.clientLeft,
     };
   });
-  assert.deepEqual(gaps.map(Math.round), Array(2).fill(width <= 640 ? 20 : 28));
+  assert.deepEqual(gaps.map(Math.round), Array(2).fill(width <= 768 ? 20 : 24));
   assert.equal(hintGap, 8);
+  assert.equal(inset, 16);
   await checkHelpGap(page);
 }
 
@@ -214,6 +226,7 @@ async function checkActions(page) {
   const box = await buttons.boundingBox();
   const form = await page.locator('#document-form').boundingBox();
   assert.equal(box.x, form.x);
+  assert.equal(box.width === form.width, page.viewportSize().width <= 768);
   assert.ok(box.width <= form.width && box.height >= 44 && box.height <= 48);
 }
 
@@ -355,8 +368,14 @@ async function check(browser, width, colorScheme) {
   await page.locator('#action').press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'mark');
   await checkErrorSpacing(page);
-  assert.deepEqual(await positions(page), selected);
+  assert.equal(await page.isVisible('#error'), false);
+  await page.click('#language');
+  assert.equal(await page.textContent('#mark-error'), 'Введите метку.');
+  await checkErrorSpacing(page);
+  await page.click('#language');
   await page.fill('#mark', mark);
+  assert.equal(await page.isVisible('#mark-error'), false);
+  assert.deepEqual(await positions(page), selected);
   await page.reload();
   await ready(page);
   assert.equal(await page.inputValue('#mark'), mark);
@@ -371,6 +390,10 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.textContent('#filename'), source.name);
   assert.equal(await page.isVisible('#mark'), false);
   assert.equal((await page.locator('#filename').boundingBox()).x, before.x);
+  assert.equal(before.x - drop.x, 16);
+  assert.equal((await page.locator('#mark-text').boundingBox()).x, before.x);
+  const radius = selector => page.locator(selector).evaluate(el => getComputedStyle(el).borderRadius);
+  assert.equal(await radius('#drop'), await radius('#mark-result'));
   const closeButton = await page.locator('#remove').boundingBox();
   const copyButton = await page.locator('#copy').boundingBox();
   assert.equal(closeButton.x, copyButton.x);

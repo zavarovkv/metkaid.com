@@ -11,8 +11,7 @@ const formView = (() => {
   const download = get('download');
   const limits = { limit: pdfLimits.bytes / 1048576, length: pdfLimits.markLength };
   const t = i18n.text;
-  let problem = '';
-  let notice = '';
+  const messages = { error: '', 'mark-error': '', 'storage-error': '' };
   let copyTimer;
   let currentResult;
 
@@ -33,27 +32,29 @@ const formView = (() => {
   }
 
   function renderMessages() {
-    get('error').hidden = !problem;
-    get('error').textContent = problem ? t(problem, limits) : '';
-    get('storage-error').hidden = !notice;
-    get('storage-error').textContent = notice ? t(notice) : '';
+    for (const [id, code] of Object.entries(messages)) {
+      const node = get(id);
+      const text = code ? t(code, limits) : '';
+      node.hidden = !code;
+      if (node.textContent !== text) node.textContent = text;
+    }
   }
 
   function storage(message) {
-    notice = message;
+    messages['storage-error'] = message;
     renderMessages();
   }
 
   function error(code = '', field = input, focus = true) {
-    problem = code;
-    renderMessages();
     for (const control of [input, mark]) {
-      const invalid = code && field === control;
       const hint = control === input ? 'hint' : 'file-status mark-hint';
-      control.setAttribute('aria-describedby', invalid ? hint + ' error' : hint);
-      if (invalid) control.setAttribute('aria-invalid', 'true');
+      const message = control === input ? 'error' : 'mark-error';
+      messages[message] = field === control ? code : '';
+      control.setAttribute('aria-describedby', messages[message] ? hint + ' ' + message : hint);
+      if (messages[message]) control.setAttribute('aria-invalid', 'true');
       else control.removeAttribute('aria-invalid');
     }
+    renderMessages();
     if (!code || !focus) return;
     if (field === input && get('empty').hidden) get('error').focus();
     else field.focus();
