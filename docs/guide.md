@@ -166,8 +166,8 @@ The canonical addresses are `https://metkaid.com/` for English and
 `https://metkaid.com/ru/` for Russian. Each page links to both languages via
 `hreflang`. English is the default. The sitemap also lists each guide under
 `/guides/` and `/ru/guides/`. Each guide links directly to its translation.
-The sample PDF is created, marked and inspected entirely in a local worker. It
-never enters the saved workspace or fires conversion goals. For organic acquisition
+
+For organic acquisition
 track distinct Organic Search users with `pdf_mark_success` by landing page.
 `pdf_check_success` includes automatic inspections of unmarked PDFs.
 

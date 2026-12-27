@@ -375,19 +375,6 @@ async function checkAnalytics(browser) {
   assert.deepEqual(init.slice(0, 2), [115678846, 'init']);
   assert.equal(init[2].webvisor, false);
 
-  await page.press('#sample', 'Enter');
-  await page.waitForSelector('#result-check');
-  assert.equal(await page.innerText('#mark-text'), 'READER-42');
-  assert.equal(await page.isVisible('#download'), false);
-  await goals();
-  await page.reload();
-  await ready(page);
-  assert.equal(await page.isVisible('#sample'), true);
-  await page.click('#sample');
-  await page.waitForSelector('#result-check');
-  await page.click('#remove');
-  await goals();
-
   const pdf = await fixture(2);
   await select(page, pdf);
   await goals(check);

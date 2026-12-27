@@ -87,7 +87,7 @@ module.exports = {
         ['Как проверить свой способ обработки',
           'Пометьте тестовый PDF из нескольких страниц. В своем редакторе извлеките одну страницу в отдельный файл и откройте его в «Метке». Повторите проверку после сжатия или другой обработки, которую вы обычно применяете перед отправкой.'],
       ],
-      action: 'Попробовать на примере PDF',
+      action: 'Добавить или проверить метку',
     },
     en: {
       description: 'See where Metka stores a PDF watermark, why one extracted page can retain the code and what happens when you print, scan or rebuild the file.',
@@ -103,7 +103,7 @@ module.exports = {
         ['Test your own workflow',
           'Mark a short PDF with several pages. Use your editor to extract a single page into a new file and open it in Metka. Repeat the check after compression or any other step you normally take before sending a copy.'],
       ],
-      action: 'Try Metka with a sample PDF',
+      action: 'Add or check a watermark',
     },
   },
 };

@@ -79,7 +79,7 @@ async function checkFormSpacing(page, width) {
   }
   assert.equal((await page.locator('#drop').boundingBox()).height, width <= 640 ? 96 : 112);
   assert.equal(await page.isVisible('#hint'), true);
-  assert.equal(await page.isVisible('#sample'), true);
+  assert.equal(await page.locator('#document-form button:visible').count(), 0);
   assert.equal(await page.getAttribute('#file', 'aria-describedby'), 'hint');
   assert.equal(await page.locator('#drop img, .picker svg').count(), 0);
   assert.equal(await page.locator('#drop').innerText(), await page.locator('.picker').innerText());
@@ -240,8 +240,6 @@ async function checkNavigation(page) {
   assert.equal(await page.isVisible('footer #theme'), true);
 
   await page.focus('#file');
-  await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'sample');
   for (const hash of ['#help', '#original', '#create', '#check']) {
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.hash), hash);

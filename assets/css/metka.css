@@ -117,22 +117,7 @@ svg:where(:not(.beauty-file-outline)) {
   font-weight: var(--beauty-link-weight);
 }
 .plain:hover { color: var(--beauty-link); }
-#picker-note {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .25rem 1rem;
-  margin-block-start: var(--note-gap);
-}
-#sample {
-  color: var(--beauty-link);
-  font-size: inherit;
-  min-block-size: 1.75rem;
-  text-decoration: underline var(--beauty-link-decoration-color) var(--beauty-link-thickness);
-  text-underline-offset: var(--beauty-link-offset);
-}
-#sample:hover { color: var(--beauty-hover); }
+#hint { margin: var(--note-gap) 0 0; }
 .guides { display: grid; justify-items: start; gap: .75rem; margin-block-start: var(--section-gap); }
 .guides a, #hint { text-wrap: pretty; }
 .guides h2 { margin-block-end: .5rem; }

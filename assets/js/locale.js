@@ -14,7 +14,6 @@ function localeMessages(labels) {
     switchLanguage: 'Switch to Russian (RU)',
     switchDark: 'Switch to dark theme',
     switchLight: 'Switch to light theme',
-    sampleDetail: 'This sample copy was issued to reader 42. Close it with the × to try your own PDF.',
     kb: 'KB',
     mb: 'MB',
     process: 'Processing PDF…',
@@ -58,7 +57,6 @@ function localeMessages(labels) {
   const ru = {
     noScript: 'Включите JavaScript для работы с PDF.',
     privacy: 'Бесплатно, без регистрации. PDF остается на устройстве.',
-    sample: 'Попробовать на примере',
     guides: 'Руководства',
     trace: 'Как узнать, чья копия PDF попала в сеть',
     ebook: 'Как пометить электронную книгу для каждого читателя',
@@ -95,7 +93,6 @@ function localeMessages(labels) {
     switchLanguage: 'Переключить на английский (EN)',
     switchDark: 'Включить темную тему',
     switchLight: 'Включить светлую тему',
-    sampleDetail: 'В этом примере копию получил читатель № 42. Нажмите на крестик, чтобы выбрать свой PDF.',
     kb: 'КБ',
     mb: 'МБ',
     process: 'Обрабатываем PDF…',
@@ -198,7 +195,6 @@ const i18n = (() => {
   }
 
   function resultDetail(result) {
-    if (result.sample) return text('sampleDetail');
     if (result.signed) return text('signed');
     const messages = [];
     if (result.status !== 'created' && result.status !== 'pagesChanged') {

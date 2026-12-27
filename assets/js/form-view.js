@@ -85,8 +85,7 @@ const formView = (() => {
   function render(state, phase) {
     const busy = ['loading', 'checking', 'marking'].includes(phase);
     const editing = phase === 'ready' || phase === 'marking';
-    get('picker-note').hidden = Boolean(state.file);
-    get('sample').hidden = false;
+    get('hint').hidden = Boolean(state.file);
     if (mark.value !== state.draft) mark.value = state.draft;
     get('editor').hidden = action.hidden = !editing;
     renderCount();
