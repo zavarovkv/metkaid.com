@@ -80,13 +80,16 @@ IndexedDB holds one current workspace per browser profile and site address. It i
 the selected PDF, draft text and current result, including a downloadable copy
 when available. Reloading restores the result without repeating the download.
 **Download again** retrieves the same bytes. You can also drop a new PDF
-on the file area to replace the current file and result.
+on the file area. The new PDF replaces the current file and result only after a
+successful check. A failed replacement leaves the draft or copy available.
+Reloading retries a check interrupted by a worker failure or timeout.
 
 Each result belongs to one source ID. A stale tab cannot overwrite a newer
 result with a draft. Clearing the workspace also resets other open tabs.
-Older workspaces keep their active file and draft. The app checks older drafts
-and unmarked results once before offering to mark the PDF. It never offers a
-download that cannot be matched to the saved source.
+IndexedDB 3 keeps one source. Migration selects the active PDF from older versions,
+falling back to the other slot when the active one is empty. It preserves a draft
+belonging to that source and a matching version 2 copy. Unchecked documents and
+older negative results are checked again before the app offers marking.
 
 Use **×** beside the filename to clear the file, mark, draft and saved result
 and return to the file picker. Each new PDF starts with a blank mark field.
@@ -125,7 +128,8 @@ the mark, filename, document bytes or inspection result.
   server is recommended for consistent storage and browser support.
 - `workspace.js` stores small, versioned metadata separately from PDF bytes in
   IndexedDB. It fetches the bytes on demand for processing or downloading.
-- `app.js` coordinates the form and results. `locale.js` translates the page and
+- `app.js` coordinates selection, inspection, marking and downloads. `form-view.js`
+  renders the current phase, messages and results. `locale.js` translates the page and
   status codes. `preferences.js` sets the initial theme and handles language and
   theme changes. `menu.js`, `headings.js` and `filename.js` manage mobile navigation,
   section links and long filenames.

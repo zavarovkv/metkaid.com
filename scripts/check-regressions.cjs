@@ -441,23 +441,101 @@ async function checkStartupFailure(browser) {
   await page.close();
 }
 
-async function checkUpgrade(browser) {
+async function checkReplacement(browser) {
+  const page = await open(browser);
+  const source = await fixture(1);
+  await select(page, source);
+  await page.fill('#mark', 'keep-me');
+  async function dropBroken() {
+    await page.locator('#drop').evaluate(node => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(['%PDF-1.7\nbroken\n%%EOF'], 'broken.pdf', { type: 'application/pdf' }));
+      node.dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer }));
+    });
+    await page.waitForSelector('#error');
+    await ready(page);
+    assert.equal(await page.textContent('#filename'), source.name);
+  }
+  await dropBroken();
+  assert.equal(await page.inputValue('#mark'), 'keep-me');
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.inputValue('#mark'), 'keep-me');
+  const bytes = await saveCopy(page, 'keep-me');
+  await dropBroken();
+  assert.deepEqual(await download(page), bytes);
+  await page.reload();
+  await ready(page);
+  assert.deepEqual(await download(page), bytes);
+  await page.close();
+}
+
+async function checkWorkerRetry(browser) {
+  const page = await open(browser);
+  await page.route('**/worker.js*', route => route.abort(), { times: 1 });
+  await select(page, await fixture(1));
+  assert.match(await page.textContent('#error'), /Reload/);
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.isVisible('#error'), false);
+  assert.equal(await page.isVisible('#mark'), true);
+  await page.close();
+}
+
+async function openLegacy(browser, version, entries) {
   const page = await browser.newPage();
-  const file = await fixture(1);
   await page.goto(address + 'assets/img/mark.svg');
-  await page.evaluate(buffer => new Promise((resolve, reject) => {
-    const request = indexedDB.open('metkaid-workspace', 1);
+  await page.evaluate(({ version, entries }) => new Promise((resolve, reject) => {
+    const request = indexedDB.open('metkaid-workspace', version);
     request.onupgradeneeded = () => {
       const store = request.result.createObjectStore('workspace');
-      store.put({ name: 'old.pdf', bytes: new Uint8Array(buffer) }, 'mark');
-      store.put('draft value', 'draft');
-      store.put({ status: 'created', mark: 'unverified', copy: {} }, 'result');
+      for (const [key, value] of Object.entries(entries)) {
+        if (value.bytes) value.bytes = new Uint8Array(value.bytes);
+        store.put(value, key);
+      }
     };
     request.onsuccess = () => { request.result.close(); resolve(); };
     request.onerror = () => reject(request.error);
-  }), Array.from(file.buffer));
+  }), { version, entries });
   await page.goto(address);
   await ready(page);
+  return page;
+}
+
+async function checkSavedCopyUpgrade(browser) {
+  const page = await open(browser);
+  const source = await fixture(1);
+  await select(page, source);
+  const copy = await saveCopy(page, 'saved-copy');
+  await page.close();
+
+  const file = { name: source.name, id: 'original', size: source.buffer.length };
+  const result = {
+    mode: 'mark', source: file.id, id: 'copy', status: 'created', mark: 'saved-copy',
+    copy: { id: 'copy', name: 'test-12345678.pdf' },
+  };
+  const other = await openLegacy(browser, 2, {
+    state: { mode: 'mark', files: { mark: file }, result, text: '', revision: 4, epoch: 2 },
+    mark: { id: file.id, bytes: Array.from(source.buffer) },
+    copy: { id: 'copy', bytes: Array.from(copy) },
+  });
+  assert.equal(await other.textContent('#mark-text'), 'saved-copy');
+  assert.deepEqual(await download(other), copy);
+  await other.click('#remove');
+  await other.reload();
+  await ready(other);
+  assert.equal(await other.isVisible('#empty'), true);
+  await other.close();
+}
+
+async function checkUpgrade(browser) {
+  const file = await fixture(1);
+  const page = await openLegacy(browser, 1, {
+    mode: 'inspect', // The selected legacy tab was empty.
+    mark: { name: 'old.pdf', bytes: Array.from(file.buffer) },
+    draft: 'draft value',
+    result: { status: 'created', mark: 'unverified', copy: {} },
+  });
   assert.equal(await page.inputValue('#mark'), 'draft value');
   assert.equal(await page.textContent('#filename'), 'old.pdf');
   assert.equal(await page.isVisible('#download'), false);
@@ -474,6 +552,7 @@ async function run() {
       await checkLanguages(browser);
       await checkPageChanges(browser);
       await checkTabs(browser);
+      await checkReplacement(browser);
       if (engine === chromium) {
         await checkReadOnlyResults(browser);
         await checkLocalFile(browser);
@@ -481,6 +560,8 @@ async function run() {
         await checkAnalytics(browser);
         await checkStartupFailure(browser);
         await checkUpgrade(browser);
+        await checkSavedCopyUpgrade(browser);
+        await checkWorkerRetry(browser);
       }
       console.log('Passed regressions', engine.name());
     } finally {

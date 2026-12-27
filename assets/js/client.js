@@ -42,7 +42,12 @@ const pdfClient = (() => {
 
   async function runWorker(request) {
     const url = await workerSource();
-    const worker = new Worker(url);
+    let worker;
+    try {
+      worker = new Worker(url);
+    } catch {
+      throw new Error('unavailable');
+    }
     let timer;
     try {
       return await new Promise((resolve, reject) => {
@@ -62,7 +67,7 @@ const pdfClient = (() => {
     if (error) throw new Error(error);
     const result = await runWorker({ action, bytes, mark });
     const id = crypto.randomUUID();
-    const identity = { id, source: file.id, mode: action };
+    const identity = { id, source: file.id };
     if (result.status !== 'created') return { ...result, ...identity };
 
     // Never use the mark as a filename. Persist the download, not a temporary URL.

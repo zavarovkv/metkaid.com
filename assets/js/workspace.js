@@ -4,7 +4,6 @@ const workspace = (() => {
   const name = 'metkaid-workspace';
   const pendingKey = name + '-pending';
   const writer = crypto.randomUUID();
-  const modes = ['mark', 'inspect'];
   let db;
   let revision = 0;
   let epoch = 0;
@@ -12,42 +11,57 @@ const workspace = (() => {
   let pending;
 
   function empty() {
-    return { mode: 'mark', files: { mark: null, inspect: null }, text: '', result: null };
+    return { file: null, draft: '', result: null };
   }
 
-  // Version 1 had no way to prove which source a saved result belonged to.
-  // Keep the sources and draft, but never offer an unbound download.
-  function upgrade(store) {
-    const state = empty();
-    for (const mode of modes) {
-      store.get(mode).onsuccess = event => {
-        const file = event.target.result;
-        if (!file?.bytes) return;
-        const id = crypto.randomUUID();
-        const issue = pdfFileIssue(file.bytes);
-        state.files[mode] = { id, name: file.name, size: file.bytes.length, issue };
-        store.put({ id, bytes: file.bytes }, mode);
+  // The tabbed UI had two slots. Prefer the active PDF, falling back to the
+  // other slot when the selected tab was empty. Move only one payload.
+  function upgrade(store, version) {
+    const legacy = version === 1;
+    const draft = legacy && store.get('draft');
+    const resultKey = legacy && store.getKey('result');
+    const mark = store.getKey('mark');
+    const inspect = store.getKey('inspect');
+    store.get(legacy ? 'mode' : 'state').onsuccess = event => {
+      const old = event.target.result;
+      const active = legacy ? old : old?.mode;
+      const slot = active === 'inspect' && inspect.result ? 'inspect' : mark.result || inspect.result;
+      const state = { ...empty(), revision: old?.revision || 0, epoch: old?.epoch || 0 };
+      if (!slot) {
+        store.clear();
+        store.put(state, 'state');
+        return;
+      }
+      store.get(slot).onsuccess = event => {
+        const payload = event.target.result;
+        const metadata = legacy ? payload : old.files[slot];
+        const id = legacy ? crypto.randomUUID() : metadata.id;
+        if (!legacy && payload.id !== id) return store.transaction.abort();
+        state.file = { id, name: metadata.name, size: payload.bytes.length };
+        if (slot === 'mark') state.draft = (legacy ? draft.result : old.text) || '';
+        const result = old?.result;
+        const expected = result?.status === 'created' ? 'mark' : 'inspect';
+        if (slot === expected && result?.mode === slot && matches(result, state.file) && result.status !== 'unmarked') {
+          const { mode, ...bound } = result;
+          state.result = bound;
+        } else {
+          state.needsCheck = true;
+          state.pendingReview = legacy ? Boolean(resultKey.result) : Boolean(old.pendingReview || result?.copy);
+        }
+        if (!state.result?.copy) store.delete('copy');
+        for (const key of ['mark', 'inspect', 'mode', 'draft', 'result']) store.delete(key);
+        store.put({ id, bytes: payload.bytes }, 'source');
+        store.put(state, 'state');
       };
-    }
-    store.get('mode').onsuccess = event => {
-      if (event.target.result === 'inspect') state.mode = 'inspect';
-    };
-    store.get('draft').onsuccess = event => {
-      state.text = event.target.result || '';
-    };
-    store.getKey('result').onsuccess = event => {
-      state.pendingReview = Boolean(event.target.result);
-      for (const key of ['mode', 'draft', 'result']) store.delete(key);
-      store.put({ ...state, revision: 1, epoch: 0 }, 'state');
     };
   }
 
   function open() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(name, 2);
+      const request = indexedDB.open(name, 3);
       request.onupgradeneeded = event => {
         if (event.oldVersion === 0) request.result.createObjectStore('workspace');
-        else upgrade(request.transaction.objectStore('workspace'));
+        else upgrade(request.transaction.objectStore('workspace'), event.oldVersion);
       };
       request.onerror = () => reject(request.error);
       request.onblocked = () => reject(new Error('storageError'));
@@ -96,25 +110,22 @@ const workspace = (() => {
       edit = JSON.parse(sessionStorage.getItem(pendingKey));
       sessionStorage.removeItem(pendingKey);
     } catch {}
-    if (!edit || edit.epoch !== epoch || !modes.includes(edit.mode) || typeof edit.text !== 'string') return saved;
+    if (!edit || edit.epoch !== epoch) return saved;
     if (edit.revision !== revision && edit.writer !== saved.writer) return saved;
-    const state = empty();
-    if (!edit.reset) {
-      for (const mode of modes) {
-        if (!edit[mode]) continue;
-        if (saved.files[mode]?.id !== edit[mode]) return saved;
-        state.files[mode] = saved.files[mode];
-      }
-      state.mode = edit.mode;
-      state.text = edit.text;
+    if (edit.reset) {
+      const state = empty();
+      await save(state, 'reset');
+      return state;
     }
-    await save(state, edit.reset ? 'reset' : 'all');
-    return state;
+    if (!saved.file || saved.result || edit.source !== saved.file.id || typeof edit.draft !== 'string') return saved;
+    saved.draft = edit.draft;
+    await save(saved, 'draft');
+    return saved;
   }
 
-  function matches(result, mode, file) {
-    if (!file?.id || !result.id || result.mode !== mode || result.source !== file.id) return false;
-    if (mode === 'mark') return result.status === 'created' && result.copy?.id === result.id;
+  function matches(result, file) {
+    if (!file?.id || !result.id || result.source !== file.id) return false;
+    if (result.status === 'created') return result.copy?.id === result.id;
     return !result.copy && ['marked', 'partial', 'pagesChanged', 'conflict', 'unmarked'].includes(result.status);
   }
 
@@ -127,16 +138,16 @@ const workspace = (() => {
     const saved = await read('state') || { ...empty(), revision: 0, epoch: 0 };
     revision = saved.revision;
     epoch = saved.epoch;
-    const { mode, files, text, result } = saved;
-    if (result && !matches(result, mode, files[mode])) {
-      return { mode, files, text, result: null, pendingReview: true };
+    if (saved.result && !matches(saved.result, saved.file)) {
+      return { ...saved, result: null, needsCheck: true, pendingReview: true };
     }
     return recover(saved);
   }
 
   // Only materialize the selected source or the copy that was requested.
   async function bytes(slot, file) {
-    if (file.bytes) return file.bytes;
+    // The worker takes ownership of its input. Keep an in-memory original intact.
+    if (file.bytes) return slot === 'source' ? file.bytes.slice() : file.bytes;
     const payload = await read(slot);
     if (!payload || payload.id !== file.id) throw new Error('changed');
     return payload.bytes;
@@ -159,12 +170,10 @@ const workspace = (() => {
   }
 
   function save(state, change) {
-    const { mode, text, result } = state;
-    const files = { ...state.files };
+    const { file, draft, result } = state;
     const copy = result?.copy;
     const snapshot = {
-      mode, text, writer,
-      files: { mark: metadata(files.mark), inspect: metadata(files.inspect) },
+      file: metadata(file), draft, writer,
       result: result && { ...result, copy: metadata(copy) },
     };
 
@@ -173,9 +182,8 @@ const workspace = (() => {
     return new Promise((resolve, reject) => {
       const tx = db.transaction('workspace', 'readwrite');
       const expectedEpoch = epoch;
-      const edit = result ? null : {
-        mode, text, mark: files.mark?.id, inspect: files.inspect?.id, reset: change === 'reset',
-      };
+      const edit = change === 'reset' ? { reset: true } :
+        change === 'draft' ? { source: file.id, draft } : null;
       pending = edit;
       const store = tx.objectStore('workspace');
       let failure;
@@ -195,7 +203,7 @@ const workspace = (() => {
       };
       store.get('state').onsuccess = event => {
         try {
-          const previous = event.target.result || { revision: 0, epoch: 0, files: {} };
+          const previous = event.target.result || { revision: 0, epoch: 0 };
           if (previous.epoch !== expectedEpoch) throw new Error('changed');
           // A stale tab must not clear a newer file.
           if (previous.revision !== revision && change !== 'select') throw new Error('changed');
@@ -205,8 +213,8 @@ const workspace = (() => {
             store.clear();
             snapshot.epoch++;
           } else {
-            if (result && !matches(result, mode, files[mode])) throw new Error('changed');
-            for (const slot of modes) writePayload(store, slot, previous.files[slot], files[slot]);
+            if (result && !matches(result, file)) throw new Error('changed');
+            writePayload(store, 'source', previous.file, file);
             writePayload(store, 'copy', previous.result?.copy, copy);
           }
           store.put(snapshot, 'state');
