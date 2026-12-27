@@ -75,7 +75,7 @@ const preferences = (() => {
       render();
       onLanguageChange();
       // Keep the footer control under the pointer when the translation wraps.
-      if (language.closest('footer')) window.scrollBy(0, language.getBoundingClientRect().top - top);
+      window.scrollBy(0, language.getBoundingClientRect().top - top);
     }
 
     language.onclick = event => {

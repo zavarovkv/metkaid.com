@@ -23,7 +23,10 @@ async function renderPreview(browser, filename) {
       const card = document.createElement('div');
       card.className = 'preview-card';
       const heading = document.querySelector('hgroup');
-      heading.prepend(document.querySelector('.brand'));
+      const brand = document.createElement('div');
+      brand.className = 'brand';
+      brand.append(document.querySelector('.footer-copy img'), document.querySelector('[data-i18n="brand"]'));
+      heading.prepend(brand);
       const paper = document.createElement('div');
       paper.className = 'paper';
       paper.innerHTML = `
@@ -34,7 +37,7 @@ async function renderPreview(browser, filename) {
             <path class="fold" d="M66 6v10a5 5 0 0 0 5 5h10Z"/>
           </g>
         </svg>`;
-      paper.append(heading.querySelector('.brand img').cloneNode());
+      paper.append(brand.querySelector('img').cloneNode());
       card.append(heading, paper);
       document.body.replaceChildren(card);
       return document.documentElement.lang;

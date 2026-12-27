@@ -10,9 +10,9 @@ from the repository root. Open [the English page](http://localhost:4173/) or
 Press Ctrl+C in the terminal to stop the server. No build or package installation is required.
 
 The URL sets the language. The root path `/` opens in English and `/ru/` in Russian.
-Switching languages in the footer or mobile menu preserves the current form, query
+Switching languages in the footer preserves the current form, query
 and section link. Both pages follow the system theme until you choose a light or dark theme.
-The mobile menu also includes a link to the instructions and a contact email.
+Instructions follow the form. The footer includes the contact email link.
 Click a heading or use Enter or Space on its link to align it with the top of
 the viewport. Alt/Option + ↑ or ↓ moves between headings outside the form.
 
@@ -131,8 +131,7 @@ the mark, filename, document bytes or inspection result.
 - `app.js` coordinates selection, inspection, marking and downloads. `form-view.js`
   renders the current phase, messages and results. `locale.js` translates the page and
   status codes. `preferences.js` sets the initial theme and handles language and
-  theme changes. `menu.js`, `headings.js` and `filename.js` manage mobile navigation,
-  section links and long filenames.
+  theme changes. `headings.js` and `filename.js` manage section links and long filenames.
 
 ## Tests
 

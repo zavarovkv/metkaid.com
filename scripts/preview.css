@@ -15,7 +15,7 @@ body { padding: 1.5rem; }
   padding: 4rem 1rem 4rem 4rem;
   justify-content: space-between;
 }
-.brand { display: flex; align-items: center; gap: 1rem; font-size: 2rem; }
+.brand { display: flex; align-items: center; gap: 1rem; font-size: 2rem; font-weight: var(--beauty-heading-weight); color: var(--beauty-link); }
 .brand img { width: 3rem; height: 3rem; }
 hgroup { margin: 0; }
 hgroup h1 { margin-block: 2.5rem 1.75rem; line-height: 1.08; letter-spacing: -.04em; }

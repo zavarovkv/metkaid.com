@@ -217,63 +217,22 @@ async function checkActions(page) {
   assert.ok(box.width <= form.width && box.height >= 44 && box.height <= 48);
 }
 
-async function checkNavigation(page, width) {
-  const toggle = page.locator('.mobile-menu-toggle');
-  const help = page.locator('header a[href="#help"]');
-  const contact = page.locator('header .contact');
-  const mobile = width <= 768;
-  assert.equal(await page.locator('.brand').evaluate(node => getComputedStyle(node).fontSize),
-    mobile ? '20px' : '16px');
-  assert.equal(await contact.isVisible(), !mobile);
-  assert.equal(await contact.getAttribute('href'), 'mailto:zavarovkv@gmail.com?subject=Metka');
-  assert.equal(await contact.locator('small').isVisible(), false);
-  if (!mobile) {
-    assert.equal(await contact.innerText(), 'Contact');
-    const lastLink = await contact.boundingBox();
-    const content = await page.locator('main').boundingBox();
-    assert.equal((await help.boundingBox()).y, lastLink.y);
-    assert.ok(Math.abs(lastLink.x + lastLink.width - content.x - content.width) < 1);
-  }
-  assert.equal(await toggle.isVisible(), mobile);
-  assert.equal(await help.isVisible(), !mobile);
+async function checkNavigation(page) {
+  assert.equal(await page.locator('header, nav').count(), 0);
   assert.equal(await page.isVisible('#help-title + .beauty-steps'), true);
-
-  if (mobile) {
-    const layout = await positions(page);
-    await toggle.press('Enter');
-    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.locator('main').evaluate(node => node.inert), true);
-    assert.equal(await contact.isVisible(), true);
-    assert.equal(await contact.locator('small').isVisible(), true);
-    assert.equal(await page.isVisible('#main-navigation #language'), true);
-    await page.keyboard.press('Tab');
-    assert.equal(await help.evaluate(node => node === document.activeElement), true);
-    await page.keyboard.press('Tab');
-    assert.equal(await contact.evaluate(node => node === document.activeElement), true);
-    await page.keyboard.press('Escape');
-    assert.equal(await toggle.evaluate(node => node === document.activeElement), true);
-    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-    assert.deepEqual(await positions(page), layout);
-    await toggle.press('Space');
-    await page.click('#language');
-    assert.equal(await help.textContent(), 'Как это работает');
-    await page.click('#language');
-    await page.setViewportSize({ width: 900, height: 800 });
-    await toggle.waitFor({ state: 'hidden' });
-    assert.equal(await contact.innerText(), 'Contact');
-    assert.equal(await page.isVisible('footer #theme'), true);
-    await page.setViewportSize({ width, height: 800 });
-    await toggle.press('Enter');
-  }
-
-  await help.press('Enter');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'help');
+  const contact = page.locator('footer .contact');
+  assert.equal(await contact.innerText(), 'Contact');
+  assert.equal(await contact.getAttribute('href'), 'mailto:zavarovkv@gmail.com?subject=Metka');
   assert.equal(await page.isVisible('footer #language'), true);
-  assert.equal(await page.locator('main').evaluate(node => node.inert), false);
+  assert.equal(await page.isVisible('footer #theme'), true);
+
+  await page.focus('#file');
   for (const hash of ['#help', '#original', '#create', '#check']) {
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.hash), hash);
   }
+  await page.keyboard.press('Tab');
+  assert.equal(await contact.evaluate(node => node === document.activeElement), true);
 }
 
 async function check(browser, width, colorScheme) {
@@ -304,8 +263,8 @@ async function check(browser, width, colorScheme) {
     ['assets/css/beauty.css', 'assets/css/beauty-file-picker.css', 'assets/css/metka.css']);
   const icon = await page.getAttribute('link[rel=icon]', 'href');
   assert.match(icon, /^assets\/img\/mark\.svg\?v=[a-f0-9]{12}$/);
-  assert.equal(await page.getAttribute('.brand img', 'src'), icon);
-  assert.ok(await page.locator('.brand img').evaluate(node => node.naturalWidth > 0));
+  assert.equal(await page.getAttribute('.footer-copy img', 'src'), icon);
+  assert.ok(await page.locator('.footer-copy img').evaluate(node => node.naturalWidth > 0));
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.fonts.check('500 16px Inter')), true);
   assert.equal(await page.textContent('footer time'), String(new Date().getFullYear()));
@@ -313,7 +272,7 @@ async function check(browser, width, colorScheme) {
   await checkFormSpacing(page, width);
 
   await checkFocus(page);
-  await checkNavigation(page, width);
+  await checkNavigation(page);
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'language');
   await page.keyboard.press('Enter');
@@ -322,6 +281,7 @@ async function check(browser, width, colorScheme) {
   await page.reload();
   await ready(page);
   assert.equal(await page.getAttribute('html', 'lang'), 'ru');
+  assert.equal(await page.innerText('footer .contact'), 'Контакты');
   assert.equal(await page.textContent('#hint'), 'До 100 МБ. Файл остается на устройстве.');
   await checkFormSpacing(page, width);
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme === 'light' ? 'dark' : 'light');

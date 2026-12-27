@@ -309,7 +309,7 @@ async function checkForm(browser) {
   // Keep the application script pending past the former 250 ms loading message.
   await page.waitForTimeout(400);
   assert.equal(await page.locator('#startup').count(), 0);
-  assert.equal(await page.isVisible('.brand'), true);
+  assert.equal(await page.isVisible('footer'), false);
   assert.equal(await page.isVisible('hgroup p'), true);
   assert.equal(await page.isVisible('#help'), false);
   assert.equal(await page.isVisible('#empty'), false);
@@ -318,6 +318,7 @@ async function checkForm(browser) {
   release();
   await ready(page);
   assert.deepEqual(await page.locator('h1').boundingBox(), heading);
+  assert.equal(await page.isVisible('footer'), true);
   assert.equal(await page.isVisible('#help'), true);
   assert.equal(await page.locator('#startup').count(), 0);
   assert.equal(await page.textContent('hgroup p'), intro);

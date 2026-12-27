@@ -54,13 +54,12 @@
   <link rel="preload" href="assets/fonts/inter-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="assets/js/preferences.js?v=42a9b0dcdefa"></script>
+  <script src="assets/js/preferences.js?v=da4234167791"></script>
   <link rel="stylesheet" href="assets/css/beauty.css?v=25730e91387a">
   <link rel="stylesheet" href="assets/css/beauty-file-picker.css?v=4ba1f2ff5f3e">
-  <link rel="stylesheet" href="assets/css/metka.css?v=d01f7091d8dc">
-  <script defer src="assets/js/locale.js?v=336dbff928cd"></script>
-  <script defer src="assets/js/menu.js?v=5af2494d1519"></script>
-  <script defer src="assets/js/headings.js?v=f8702e7c804c"></script>
+  <link rel="stylesheet" href="assets/css/metka.css?v=9ee0fade1082">
+  <script defer src="assets/js/locale.js?v=276c925242f1"></script>
+  <script defer src="assets/js/headings.js?v=6ca0a30e84ae"></script>
   <script defer src="assets/js/workspace.js?v=ebf097728b8a"></script>
   <script defer src="assets/js/pdf.js?v=144cea9d0fbe"></script>
   <script defer src="assets/js/client.js?v=144cea9d0fbe"></script>
@@ -73,30 +72,6 @@
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
   </svg>
-  <header>
-    <nav aria-label="Menu" data-i18n="menu" data-attr="aria-label">
-      <a class="brand" href="./" aria-label="Metka home" data-i18n="home" data-attr="aria-label">
-        <img src="assets/img/mark.svg?v=7f2eff0d5a91" width="26" height="26" alt=""><span data-i18n="brand">Metka</span>
-      </a>
-      <button type="button" class="plain mobile-menu-toggle" aria-expanded="false" aria-controls="main-navigation"
-        aria-label="Toggle menu" data-i18n="toggleMenu" data-attr="aria-label" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3.5 3.5L12 12" pathLength="1"/>
-          <path d="M20.5 20.5L12 12" pathLength="1"/>
-          <path d="M20.5 3.5L12 12" pathLength="1"/>
-          <path d="M3.5 20.5L12 12" pathLength="1"/>
-        </svg>
-      </button>
-      <div class="beauty-nav-end" id="main-navigation">
-        <a href="#help" data-i18n="help">How it works</a>
-        <a class="contact" href="mailto:zavarovkv@gmail.com?subject=Metka">
-          <span data-i18n="contact">Contact</span>
-          <small class="contact-address">zavarovkv@gmail.com</small>
-        </a>
-      </div>
-    </nav>
-  </header>
-
   <main class="beauty-reading">
     <hgroup>
       <h1 id="pdf-marks"><a class="heading-scroll" href="#pdf-marks" data-i18n="heading">Invisible PDF watermark</a></h1>
@@ -200,7 +175,12 @@
 
   <footer>
     <div class="footer-bar">
-      <span class="footer-copy">© <time id="year">2026</time> <span data-i18n="brand">Metka</span></span>
+      <span class="footer-copy">
+        <img src="assets/img/mark.svg?v=7f2eff0d5a91" width="20" height="20" alt="">
+        <span class="copyright">© <time id="year">2026</time></span>
+        <span data-i18n="brand">Metka</span>
+      </span>
+      <a class="contact" href="mailto:zavarovkv@gmail.com?subject=Metka" data-i18n="contact">Contact</a>
       <div class="footer-controls">
         <a class="plain lang-toggle" id="language" href="/ru/" hreflang="ru" aria-label="Switch to Russian (RU)">RU</a>
         <button type="button" class="plain theme-toggle" id="theme" aria-label="Switch to dark theme">

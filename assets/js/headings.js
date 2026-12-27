@@ -49,7 +49,7 @@
       return;
     }
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
-    if (event.target.closest('form, [contenteditable], .menu-open')) return;
+    if (event.target.closest('form, [contenteditable]')) return;
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
     if (event.repeat) return;
