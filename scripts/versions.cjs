@@ -14,6 +14,6 @@ function version(...files) {
 module.exports = function versionAssets(html) {
   const processor = ['assets/js/client.js', 'assets/js/worker.js', 'assets/js/pdf.js', 'vendor/pdf-lib.min.js'];
   const revision = version(...processor);
-  return html.replace(/((?:src|href)=")(assets\/(?:js|css)\/[\w.-]+)(?:\?v=\w+)?"/g,
+  return html.replace(/((?:src|href)=")(assets\/(?:js|css|img)\/[\w.-]+)(?:\?v=\w+)?"/g,
     (_, attr, file) => attr + file + '?v=' + (processor.includes(file) ? revision : version(file)) + '"');
 };

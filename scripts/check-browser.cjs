@@ -303,7 +303,7 @@ async function check(browser, width, colorScheme) {
   assert.deepEqual(await page.locator('link[rel=stylesheet]').evaluateAll(nodes => nodes.map(n => n.getAttribute('href').split('?')[0])),
     ['assets/css/beauty.css', 'assets/css/beauty-file-picker.css', 'assets/css/metka.css']);
   const icon = await page.getAttribute('link[rel=icon]', 'href');
-  assert.equal(icon, 'assets/img/mark.svg');
+  assert.match(icon, /^assets\/img\/mark\.svg\?v=[a-f0-9]{12}$/);
   assert.equal(await page.getAttribute('.brand img', 'src'), icon);
   assert.ok(await page.locator('.brand img').evaluate(node => node.naturalWidth > 0));
   await page.evaluate(() => document.fonts.ready);
