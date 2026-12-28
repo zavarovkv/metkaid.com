@@ -235,7 +235,7 @@ async function checkNavigation(page) {
   assert.equal(await page.locator('header, nav:not(.guides)').count(), 0);
   assert.equal(await page.isVisible('#help-title + .beauty-steps'), true);
   assert.equal(await page.isVisible('footer time'), true);
-  assert.equal(await page.isVisible('.footer-copy > span:first-child + img + [data-i18n="brand"]'), true);
+  assert.equal(await page.isVisible('.footer-copy > span:first-child + [data-i18n="brand"]'), true);
   assert.equal(await page.isVisible('footer #language'), true);
   assert.equal(await page.isVisible('footer #theme'), true);
 
@@ -276,10 +276,7 @@ async function check(browser, width, colorScheme) {
   assert.equal(await page.getAttribute('html', 'data-theme'), colorScheme);
   assert.deepEqual(await page.locator('link[rel=stylesheet]').evaluateAll(nodes => nodes.map(n => n.getAttribute('href').split('?')[0])),
     ['assets/css/beauty.css', 'assets/css/beauty-file-picker.css', 'assets/css/metka.css']);
-  const icon = await page.getAttribute('link[rel=icon]', 'href');
-  assert.match(icon, /^assets\/img\/mark\.svg\?v=[a-f0-9]{12}$/);
-  assert.equal(await page.getAttribute('.footer-copy img', 'src'), icon);
-  assert.ok(await page.locator('.footer-copy img').evaluate(node => node.naturalWidth > 0));
+  assert.equal(await page.locator('link[rel=icon], .footer-copy img').count(), 0);
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.fonts.check('500 16px Inter')), true);
   assert.equal(await page.textContent('footer time'), String(new Date().getFullYear()));

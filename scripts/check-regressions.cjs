@@ -485,7 +485,7 @@ async function checkWorkerRetry(browser) {
 
 async function openLegacy(browser, version, entries) {
   const page = await browser.newPage();
-  await page.goto(address + 'assets/img/mark.svg');
+  await page.goto(address + 'robots.txt');
   await page.evaluate(({ version, entries }) => new Promise((resolve, reject) => {
     const request = indexedDB.open('metkaid-workspace', version);
     request.onupgradeneeded = () => {

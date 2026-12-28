@@ -262,7 +262,6 @@ body > footer { margin-block-start: var(--section-gap); border: 0; padding-block
 }
 .footer-bar { justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .footer-copy { gap: .3rem; white-space: nowrap; }
-.footer-copy img { margin-inline-start: .2rem; }
 .footer-controls { --size: 28px; gap: 10px; }
 .footer-controls > .plain {
   display: grid;

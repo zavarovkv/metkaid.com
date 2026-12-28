@@ -176,7 +176,7 @@ HTML. Changing the language also updates them without including form or query da
 
 When editing the English title or description, keep the corresponding social tags
 and WebPage JSON-LD in sync. Regenerate the Russian page as above. If the heading,
-intro, illustration or logo changes, run `node scripts/render-previews.cjs` to rebuild
+intro, illustration or site name changes, run `node scripts/render-previews.cjs` to rebuild
 the [English](../assets/img/share-en.png) and [Russian](../assets/img/share-ru.png) cards.
 The generator loads the local pages with JavaScript disabled.
 
